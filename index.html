@@ -167,7 +167,7 @@ function draw(){
   if(live)sub+=' · '+now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+' in '+st.wx.place.split(',')[0]+' · '+NAMES[kind];
   else if(st.blocked)sub+=st.pick[dkey(new Date())]?' · '+NAMES[kind]:' · Pick today’s weather below';
   else if(!st.city)sub+=' · Set your city for live weather';
-  $('sub').textContent=sub+'. '+({open:'Flowers wide open.',half:'Flowers half open.',bud:fm.snow?'Flowers tucked under snow.':fm.wet?'Flowers closed against the rain.':'Flowers asleep.'})[fm.state];
+  $('sub').textContent=sub;
   $('place').textContent=st.city?st.city.name+' · °'+st.unit:'Set your city';
   $('pick').hidden=!st.blocked;
   $('pick').innerHTML=PICKS.map(k=>`<button data-k="${k}" aria-pressed="${st.pick[dkey(new Date())]===k}">${PNAME[k]}</button>`).join('')+'<button data-k="retry">Try live</button>';
