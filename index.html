@@ -20,14 +20,12 @@ input{font:16px system-ui,sans-serif;border:0;border-radius:999px;padding:0 12px
 .err{font:700 13px system-ui,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:240px;text-align:right}
 .pick{position:absolute;left:12px;right:12px;bottom:40px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 [hidden]{display:none!important}
-.hint{position:absolute;right:14px;bottom:10px;font:600 12px system-ui,sans-serif;background:rgba(20,16,40,.35);padding:4px 10px;border-radius:999px}
-.fl{cursor:pointer}
-.fl:focus{outline:none}.fl:focus-visible{outline:none}.fl:focus-visible .stem{stroke:#fff}
 @media(prefers-reduced-motion:no-preference){
  .sway{animation:sway 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
  .cl{animation:drift 70s linear infinite alternate}
  .tw{animation:tw 3s ease-in-out infinite alternate}
- .bloom{animation:pop .6s ease-out}
+ .bloom{animation:pop 1.2s ease-out}
+ .drop{animation:drop 2.4s ease-in infinite}
  .boat{animation:bob 5s ease-in-out infinite alternate}
  .bal{animation:float 9s ease-in-out infinite alternate}
  .rd{animation:fall linear infinite}.sn{animation:snow linear infinite}
@@ -37,6 +35,7 @@ input{font:16px system-ui,sans-serif;border:0;border-radius:999px;padding:0 12px
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @keyframes drift{to{transform:translateX(90px)}}
 @keyframes tw{from{opacity:.25}to{opacity:1}}
+@keyframes drop{0%,60%{transform:translateY(0);opacity:.9}100%{transform:translateY(14px);opacity:0}}
 @keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(3px)}}
 @keyframes fall{from{transform:translate(0,-60px)}to{transform:translate(-40px,440px)}}
@@ -57,7 +56,6 @@ input{font:16px system-ui,sans-serif;border:0;border-radius:999px;padding:0 12px
     <div class="err" id="err" hidden></div>
   </div>
   <div class="pick" id="pick" role="group" aria-label="Today's weather" hidden></div>
-  <div class="hint">Tap a flower when you keep a habit</div>
 </div>
 <script>
 {
@@ -75,8 +73,6 @@ const save=()=>{try{localStorage.setItem('garden.sky',JSON.stringify(st))}catch(
 const cityNow=()=>{const d=new Date();if(st.wx&&st.wx.off!=null&&!st.blocked)return new Date(d.getTime()+(st.wx.off+d.getTimezoneOffset()*60)*1000);return d};
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const N=8,COL=['#7fa5ff','#f5b56b','#b892f0','#8fcf9f','#f08aa8','#6cc7d6','#ffd36b','#f08aa8'],KIND=[2,3,1,2,0,1,3,0];
-let bloom={};try{const s=JSON.parse(localStorage.getItem('garden.banner')||'{}');bloom=s.d===dkey(new Date())?s.b:{}}catch(e){}
-const saveB=()=>{try{localStorage.setItem('garden.banner',JSON.stringify({d:dkey(new Date()),b:bloom}))}catch(e){}};
 const SKY={dawn:['#8d9ad6','#f6c6b4','#fbe1c4'],day:['#7fb8ec','#bfe0f7','#e9f6ff'],dusk:['#4a4a8e','#b97aa8','#f4a77a'],night:['#0b1130','#1d2556','#33396e']};
 const LAND={dawn:['#a7a3cf','#8b88bd','#6f8f86','#4f6f62'],day:['#9fc3d8','#7fb0a0','#6aa67e','#4b8a5f'],dusk:['#7b5f9a','#6a4f88','#4f5470','#363d55'],night:['#1f2752','#1a2148','#1b2a3c','#141f2e']};
 const GREY={dawn:['#8e90a8','#b4aab0','#c9c0bc'],day:['#8c9aab','#b3bfcb','#d3dbe3'],dusk:['#4b4a66','#7e6f86','#a08a8c'],night:['#0d1024','#1b1f38','#272b46']};
@@ -89,16 +85,33 @@ function phaseOf(t){
   if(m>=set-70)return 'dusk';
   return 'day';
 }
-function flower(i,x,y,c,k,on,droop){
-  const h=on?64:40,t=-h,lf='var(--lf)';
-  let s=`<g class="fl" data-i="${i}" tabindex="0" role="button" aria-label="Flower ${i+1}, ${on?'in bloom':'bud'}" transform="translate(${x} ${y})"><rect x="-26" y="${t-30}" width="52" height="${h+34}" fill="transparent"/><g class="sway" style="animation-delay:-${i*0.7}s${droop?';animation-duration:1.6s':''}">`;
-  s+=`<path class="stem" d="M0 0C-3 ${t/2} 3 ${t/2} 0 ${t}" stroke="${lf}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M0 ${t*.3}q-16-8-20 0q10 8 20 0zM0 ${t*.55}q16-8 20 0q-10 8-20 0z" fill="${lf}"/>`;
-  if(!on)return s+`<ellipse cx="0" cy="${t-5}" rx="5" ry="8" fill="${c}" opacity=".8"/></g></g>`;
-  s+=`<g class="bloom" style="transform-box:fill-box;transform-origin:50% 100%">`;
-  if(k==0)s+=`<path d="M-11 ${t}q0-18 11-22q11 4 11 22q-11 8-22 0z" fill="${c}"/><path d="M0 ${t-22}q-5 10 0 22q5-12 0-22z" fill="#fff" opacity=".35"/>`;
-  else if(k==1)s+=[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="${t-11}" rx="4.5" ry="10" fill="${c}" transform="rotate(${a} 0 ${t})"/>`).join('')+`<circle cx="0" cy="${t}" r="5.5" fill="#ffd86b"/>`;
-  else if(k==2)s+=Array.from({length:7},(_,j)=>`<ellipse cx="${j%2?4:-4}" cy="${t-j*6}" rx="${7-j*.6}" ry="5" fill="${c}"/>`).join('');
-  else s+=[0,90,180,270].map(a=>`<circle cx="0" cy="${t-8}" r="9" fill="${c}" transform="rotate(${a} 0 ${t})"/>`).join('')+`<circle cx="0" cy="${t}" r="4.5" fill="#3a2b3f"/>`;
+/* how the flowers look: state open | half | bud, plus weather touches */
+function flowerMood(T,kind){
+  const wet=['drizzle','rain','storm'].includes(kind);
+  let state=T==='night'?'bud':(T==='dawn'||T==='dusk')?'half':'open';
+  if(kind==='cloudy'||kind==='fog'||kind==='drizzle')state=state==='open'?'half':state;
+  if(kind==='rain'||kind==='storm'||kind==='snow')state='bud';
+  return{state,wet,snow:kind==='snow',bend:kind==='storm'?14:kind==='rain'?7:kind==='drizzle'?3:0,fast:kind==='storm'||kind==='rain',fade:kind==='fog'};
+}
+function flower(i,x,y,c,k,m){
+  const on=m.state!=='bud',h=on?64:46,t=-h,b=(i%2?-1:1)*m.bend,lf='var(--lf)';
+  const hx=b; /* head shifts sideways when bent by rain or wind */
+  let s=`<g transform="translate(${x} ${y})" ${m.fade?'opacity=".75"':''}><g class="sway" style="animation-delay:-${i*0.7}s;animation-duration:${m.fast?1.4+(i%3)*.2:4}s">`;
+  s+=`<path d="M0 0C-3 ${t/2} ${3+b} ${t/2} ${hx} ${t}" stroke="${lf}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M0 ${t*.3}q-16-8-20 0q10 8 20 0zM0 ${t*.55}q16-8 20 0q-10 8-20 0z" fill="${lf}"/>`;
+  s+=`<g transform="translate(${hx} ${t}) rotate(${b*2})">`;
+  if(!on){
+    s+=`<ellipse cx="0" cy="-6" rx="6" ry="10" fill="${c}"/><path d="M-6-2q6 6 12 0q-2 6-6 6t-6-6z" fill="${lf}"/>`;
+    if(m.snow)s+=`<path d="M-7-10q7-10 14 0q-7 3-14 0z" fill="#fff"/>`;
+  }else{
+    const sc=m.state==='half'?.7:1;
+    s+=`<g class="bloom" style="transform-box:fill-box;transform-origin:50% 100%"><g transform="scale(${sc})">`;
+    if(k==0)s+=`<path d="M-11 0q0-18 11-22q11 4 11 22q-11 8-22 0z" fill="${c}"/><path d="M0-22q-5 10 0 22q5-12 0-22z" fill="#fff" opacity=".35"/>`;
+    else if(k==1)s+=[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-11" rx="4.5" ry="10" fill="${c}" transform="rotate(${m.state==='half'?a/2-90:a})"/>`).join('')+`<circle r="5.5" fill="#ffd86b"/>`;
+    else if(k==2)s+=Array.from({length:7},(_,j)=>`<ellipse cx="${j%2?4:-4}" cy="${-j*6}" rx="${7-j*.6}" ry="5" fill="${c}"/>`).join('');
+    else s+=[0,90,180,270].map(a=>`<circle cx="0" cy="-8" r="9" fill="${c}" transform="rotate(${m.state==='half'?a/3-45:a})"/>`).join('')+`<circle r="4.5" fill="#3a2b3f"/>`;
+    s+='</g></g>';
+  }
+  if(m.wet)s+=`<circle class="drop" style="animation-delay:-${(i*.6)%2.4}s" cx="${on?6:4}" cy="${on?2:0}" r="2.2" fill="#e6f2ff"/>`;
   return s+'</g></g></g>';
 }
 function draw(){
@@ -138,7 +151,8 @@ function draw(){
   s+=`<g transform="translate(760 252)">${lit?'<circle cx="14" cy="21" r="28" fill="url(#win)"/>':''}<path d="M0 34V12L22-6L44 12v22z" fill="${L[3]}"/><path d="M-6 14L22-10L50 14" stroke="${snow?'#fff':L[2]}" stroke-width="6" fill="none"/><rect x="9" y="16" width="10" height="10" fill="${lit?'#ffd36b':'#cfe6f5'}"/><rect x="26" y="18" width="10" height="16" fill="${L[2]}"/>${(night||grey)?'<rect x="32" y="-6" width="6" height="10" fill="'+L[2]+'"/><circle class="ff" cx="35" cy="-12" r="4" fill="#fff" opacity=".4"/>':''}</g>`;
   s+=`<path d="M0 302Q250 286 500 296T1000 290V400H0z" fill="${L[2]}"/><path d="M0 340Q300 320 620 334T1000 326V400H0z" fill="${L[3]}"/>`;
   if(wet)s+=[[200,372],[520,360],[820,380]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="44" ry="5" fill="${sk[1]}" opacity=".55"/>`).join('');
-  s+=`<g style="--lf:${snow?'#5f8a78':night?'#4f8a68':'#4f9a62'}">`+Array.from({length:N},(_,i)=>flower(i,90+i*(820/(N-1)),(i%2?388:366),COL[i],KIND[i],!!bloom[i],kind==='storm')).join('')+'</g>';
+  const fm=flowerMood(T,kind);
+  s+=`<g style="--lf:${snow?'#5f8a78':night?'#4f8a68':'#4f9a62'}">`+Array.from({length:N},(_,i)=>flower(i,90+i*(820/(N-1)),(i%2?388:366),COL[i],KIND[i],fm)).join('')+'</g>';
   s+=Array.from({length:24},(_,i)=>{const x=(i*97)%1000,y=350+(i*37)%45;return `<path d="M${x} ${y}l-3-10M${x} ${y}l3-12M${x} ${y}l7-8" stroke="${L[1]}" stroke-width="2" opacity=".6" fill="none"/>`}).join('');
   if(night&&!wet&&!snow&&kind!=='fog')s+=Array.from({length:14},(_,i)=>`<circle class="ff" style="animation-delay:-${(i*.6)%4}s;animation-duration:${3+i%3}s" cx="${(i*149+40)%1000}" cy="${310+(i*23)%70}" r="2.2" fill="#fff3a0"/>`).join('');
   if(kind==='fog')s+=[200,250,300,350].map((y,i)=>`<rect class="fog" style="animation-delay:-${i*5}s" x="-80" y="${y}" width="1160" height="40" rx="20" fill="#fff" filter="url(#soft)" opacity="${.35+i*.08}"/>`).join('');
@@ -147,13 +161,13 @@ function draw(){
   if(snow)s+=Array.from({length:80},(_,i)=>`<circle class="sn" style="animation-duration:${5+(i%6)}s;animation-delay:-${(i*.37)%8}s" cx="${(i*61)%1000}" cy="${(i*29)%100}" r="${2+(i%3)}" fill="#fff" opacity=".9"/>`).join('');
   $('scene').innerHTML=s;
   $('scene').setAttribute('aria-label',`Garden landscape, ${NAMES[kind]}, ${T}`);
-  const h=now.getHours(),n=Object.values(bloom).filter(Boolean).length;
+  const h=now.getHours();
   $('greet').textContent=(h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(live?' · '+Math.round(st.wx.t)+'°':'');
   let sub=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   if(live)sub+=' · '+now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+' in '+st.wx.place.split(',')[0]+' · '+NAMES[kind];
   else if(st.blocked)sub+=st.pick[dkey(new Date())]?' · '+NAMES[kind]:' · Pick today’s weather below';
   else if(!st.city)sub+=' · Set your city for live weather';
-  $('sub').textContent=sub+'. '+n+' of '+N+' in bloom.';
+  $('sub').textContent=sub+'. '+({open:'Flowers wide open.',half:'Flowers half open.',bud:fm.snow?'Flowers tucked under snow.':fm.wet?'Flowers closed against the rain.':'Flowers asleep.'})[fm.state];
   $('place').textContent=st.city?st.city.name+' · °'+st.unit:'Set your city';
   $('pick').hidden=!st.blocked;
   $('pick').innerHTML=PICKS.map(k=>`<button data-k="${k}" aria-pressed="${st.pick[dkey(new Date())]===k}">${PNAME[k]}</button>`).join('')+'<button data-k="retry">Try live</button>';
@@ -180,9 +194,6 @@ $('wf').addEventListener('submit',async e=>{
 });
 $('unit').onclick=()=>{st.unit=st.unit==='C'?'F':'C';save();draw();fetchWx()};
 $('pick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='retry'){st.blocked=false;save();draw();if(st.city)fetchWx();return}const k=dkey(new Date());if(st.pick[k]===b.dataset.k)delete st.pick[k];else st.pick[k]=b.dataset.k;save();draw()});
-const tap=g=>{const i=g.dataset.i;bloom[i]=!bloom[i];saveB();draw();document.querySelector(`.fl[data-i="${i}"]`)?.focus()};
-$('scene').addEventListener('click',e=>{const g=e.target.closest('.fl');if(g)tap(g)});
-$('scene').addEventListener('keydown',e=>{const g=e.target.closest('.fl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(g)}});
 setInterval(draw,60000);setInterval(fetchWx,15*60000);
 draw();fetchWx();
 }
