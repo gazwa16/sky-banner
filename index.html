@@ -34,6 +34,11 @@ input{font:inherit;font-size:16px;border:0;border-radius:999px;padding:0 12px;mi
  .birds{animation:birds 26s linear infinite}
  .sway2{animation:sway2 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
  .pud{animation:pud 1.6s ease-in-out infinite alternate}
+ .sway{animation:sway 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+ .shim{animation:pud 2.2s ease-in-out infinite alternate}
+ .rip{animation:rip 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+ .boat{animation:bob 5s ease-in-out infinite alternate}
+ .ff{animation:ff 4s ease-in-out infinite alternate}
 }
 @keyframes fall{from{transform:translate(0,-60px)}to{transform:translate(-40px,420px)}}
 @keyframes snow{from{transform:translate(0,-30px)}to{transform:translate(30px,420px)}}
@@ -45,6 +50,10 @@ input{font:inherit;font-size:16px;border:0;border-radius:999px;padding:0 12px;mi
 @keyframes tail{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
 @keyframes birds{from{transform:translate(-400px,20px)}to{transform:translate(900px,-30px)}}
 @keyframes sway2{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes rip{from{transform:scale(.3);opacity:.9}to{transform:scale(2.2);opacity:0}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(2px)}}
+@keyframes ff{0%{opacity:.1;transform:translate(0,0)}50%{opacity:1}100%{opacity:.2;transform:translate(14px,-12px)}}
 @keyframes pud{from{opacity:.3}to{opacity:.6}}
 @keyframes smk{from{transform:translate(0,0);opacity:.6}to{transform:translate(14px,-50px);opacity:0}}
 </style>
@@ -79,53 +88,46 @@ const wmo=c=>c===0?'clear':c<=2?'partly':c===3?'cloudy':c<=48?'fog':c<=57?'drizz
 
 function cloud(x,y,w,col,o,cls='cl',d=0){return `<g class="${cls}" style="animation-delay:-${d}s" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.32}" fill="${col}" stroke="#3b2a3a" stroke-opacity=".12" stroke-width="2"/><ellipse cx="${x-w*.38}" cy="${y-w*.08}" rx="${w*.42}" ry="${w*.3}" fill="${col}"/><ellipse cx="${x+w*.22}" cy="${y-w*.2}" rx="${w*.45}" ry="${w*.38}" fill="${col}"/></g>`}
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(Math.min(255,v*f)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
-const BLD=[[-10,90,128,'#d98a9b','gable'],[78,70,90,'#efc867','flat'],[146,96,160,'#7fb3b0','step'],[240,64,112,'#e9a27c','gable'],[302,110,188,'#a7b6d9','dome'],[410,74,105,'#c9a27a','tower'],[482,92,146,'#d98a9b','step'],[572,70,98,'#efc867','gable'],[640,104,176,'#7fb3b0','flat'],[742,78,124,'#e9a27c','gable'],[818,96,154,'#a7b6d9','step'],[912,100,112,'#c9a27a','tower']];
-function city(night,grey,wet,kind){
-  const f=night?.42:grey?.86:1,ink=night?'#0d1028':'#3b2a3a',snow=kind==='snow',GY=360;
+function pine(x,y,h,c,sn,ink){const w=h*.42;let d='';for(let i=0;i<3;i++){const ty=y-h+i*h*.26,bw=w*(.55+i*.25);d+=`<path d="M${x} ${ty}L${x+bw} ${ty+h*.42}H${x-bw}z" fill="${c}"/>`;if(sn)d+=`<path d="M${x} ${ty}L${x+bw*.45} ${ty+h*.18}q-${bw*.22} 5-${bw*.45} 0q-${bw*.22} 5-${bw*.45} 0z" fill="#fff" stroke="none"/>`}return `<g stroke="${ink}" stroke-opacity=".3" stroke-width="1.5"><rect x="${x-3}" y="${y-h*.18}" width="6" height="${h*.2}" fill="#6b4a3a"/>${d}</g>`}
+function nature(night,grey,wet,kind){
+  const f=night?.42:grey?.86:1,ink=night?'#0d1028':'#3b2a3a',snow=kind==='snow',clearish=['clear','partly','rainbow'].includes(kind);
   let s='';
-  // far skyline
-  const far=night?'#2a2f5c':grey?'#9aa6b6':'#b9c6dc';
-  s+=`<path d="M0 ${GY}V250h40v-30h30v40h50v-60h20v-20h20v20h20v70h60v-40h40v-50h30v50h50v30h70v-80l20-20 20 20v80h60v-40h50v-60h30v60h40v30h60v-50h40v-30h30v30h30v60h50v-40h40v50h40V${GY}z" fill="${far}"/>`;
-  if(night)s+=Array.from({length:28},(_,i)=>`<rect x="${(i*137)%990+5}" y="${232+(i*23)%90}" width="4" height="6" fill="#ffd98a" opacity=".7"/>`).join('');
-  // buildings
-  BLD.forEach(([x,w,h,c,r],bi)=>{
-    const top=GY-h,wall=shade(c,f),dark=shade(c,f*.8),roof=shade('#8a4f5c',f);
-    s+=`<g stroke="${ink}" stroke-opacity=".35" stroke-width="2">`;
-    s+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${wall}"/><rect x="${x+w-8}" y="${top}" width="8" height="${h}" fill="${dark}" stroke="none"/>`;
-    if(r==='gable')s+=`<path d="M${x-6} ${top}L${x+w/2} ${top-34}L${x+w+6} ${top}z" fill="${roof}"/>`+(snow?`<path d="M${x+w/2-22} ${top-21}L${x+w/2} ${top-34}L${x+w/2+22} ${top-21}q-11 5-22 0q-11 5-22 0z" fill="#fff" stroke="none"/>`:'');
-    if(r==='step'){const st=5,sw=w/(st*2-1);let d=`M${x} ${top}`;for(let i=0;i<st;i++)d+=`V${top-8-i*8}H${x+sw*(i+1)}`;for(let i=st-1;i>=0;i--)d+=`V${top-8-i*8}H${x+w-sw*i}`;s+=`<path d="${d}V${top}z" fill="${shade(c,f*.9)}"/>`;if(snow)s+=`<rect x="${x+sw*(st-1)}" y="${top-8-(st-1)*8-3}" width="${sw}" height="5" rx="2" fill="#fff" stroke="none"/>`}
-    if(r==='dome')s+=`<path d="M${x+14} ${top}a${w/2-14} ${w/2-14} 0 0 1 ${w-28} 0z" fill="${shade('#5f9f8f',f)}"/><path d="M${x+w/2} ${top-w/2+14}v-26" stroke-width="3"/><circle cx="${x+w/2}" cy="${top-w/2-12}" r="5" fill="${shade('#efc867',f)}"/>`+(snow?`<path d="M${x+26} ${top-24}a${w/2-26} 14 0 0 1 ${w-52} 0z" fill="#fff" stroke="none"/>`:'');
-    if(r==='flat'||r==='tower')s+=`<rect x="${x-4}" y="${top-8}" width="${w+8}" height="8" fill="${dark}"/>`+(snow?`<rect x="${x-4}" y="${top-12}" width="${w+8}" height="6" rx="3" fill="#fff" stroke="none"/>`:'');
-    if(r==='tower')s+=`<path d="M${x+w/2-16} ${top-8}l4-22h24l4 22" fill="none"/><rect x="${x+w/2-18}" y="${top-58}" width="36" height="30" rx="4" fill="${shade('#a66b4f',f)}"/><path d="M${x+w/2-22} ${top-58}L${x+w/2} ${top-74}L${x+w/2+22} ${top-58}z" fill="${roof}"/>`+(snow?`<path d="M${x+w/2-16} ${top-63}L${x+w/2} ${top-74}L${x+w/2+16} ${top-63}z" fill="#fff" stroke="none"/>`:'');
-    s+='</g>';
-    // windows
-    const cols=Math.max(2,Math.floor((w-14)/22)),gx=(w-8-cols*14)/(cols+1);
-    for(let row=0;top+22+row*30<GY-46;row++)for(let col=0;col<cols;col++){
-      const wx=x+gx+col*(14+gx),wy=top+18+row*30,lit=night?((bi*7+row*3+col*5)%5<3):grey&&((bi+row+col)%4===0);
-      s+=`<rect x="${wx}" y="${wy}" width="14" height="18" rx="7" ry="5" fill="${lit?'#ffd36b':night?'#1c2140':shade('#cfe3f2',grey?.85:1)}" stroke="${ink}" stroke-opacity=".4" stroke-width="1.5"/>`;
-      if(!lit&&!night)s+=`<path d="M${wx+3} ${wy+12}l6-7" stroke="#fff" stroke-width="2" opacity=".6"/>`;
-      if(lit)s+=`<rect x="${wx-6}" y="${wy-4}" width="26" height="26" rx="13" fill="#ffd36b" opacity=".12"/>`;
-    }
-    // door + awning
-    if(bi%2===0){s+=`<rect x="${x+w/2-10}" y="${GY-30}" width="20" height="30" rx="10" ry="8" fill="${shade('#6b3f4a',f)}" stroke="${ink}" stroke-opacity=".4" stroke-width="1.5"/>`}
-    else{const aw=Math.min(w-14,60),ax=x+(w-aw)/2,stripes=['#e9535f','#fff4e6'];s+=`<rect x="${ax}" y="${GY-42}" width="${aw}" height="36" fill="${night?'#ffe3a3':shade('#f6e7d0',f)}" opacity="${night?.75:1}"/>`+Array.from({length:6},(_,k)=>`<path d="M${ax-4+k*(aw+8)/6} ${GY-52}h${(aw+8)/6}v12q-${(aw+8)/12} 6-${(aw+8)/6} 0z" fill="${shade(stripes[k%2],f)}"/>`).join('')}
-  });
-  // chimney smoke
-  if(night||grey)s+=[[262,GY-132],[590,GY-112],[764,GY-138]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="10" height="18" fill="${shade('#8a4f5c',f)}"/><circle class="smk" style="animation-delay:-${i*2}s" cx="${x+5}" cy="${y-6}" r="6" fill="#fff" opacity=".5"/>`).join('');
-  // rooftop cat on building 1 (flat)
-  s+=`<g transform="translate(110 ${GY-98})" fill="${night?'#0d1028':'#3b2a3a'}"><ellipse cx="0" cy="-8" rx="9" ry="8"/><circle cx="2" cy="-19" r="6"/><path d="M-2-24l2-6 3 5zM4-24l3-6 2 6z"/><path class="tail" d="M-8-4q-12-2-10-16" stroke="${night?'#0d1028':'#3b2a3a'}" stroke-width="3" fill="none" stroke-linecap="round"/>${night?'<circle cx="4" cy="-20" r="1.2" fill="#ffe680"/><circle cx="7" cy="-20" r="1.2" fill="#ffe680"/>':''}</g>`;
-  // birds
-  if(!night&&['clear','partly','rainbow'].includes(kind))s+=`<g class="birds" stroke="#3b2a3a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M300 120q6-6 12 0q6-6 12 0"/><path d="M330 100q5-5 10 0q5-5 10 0"/><path d="M280 96q4-4 8 0q4-4 8 0"/></g>`;
-  // street
-  s+=`<rect y="${GY}" width="1000" height="40" fill="${night?'#262b4a':shade('#8c8196',grey?.9:1)}"/><rect y="${GY}" width="1000" height="6" fill="${night?'#34395e':shade('#b3a8b8',f)}"/>`;
-  s+=Array.from({length:12},(_,i)=>`<rect x="${i*90+20}" y="${GY+22}" width="40" height="4" rx="2" fill="${night?'#4a4f75':'#d9d1dc'}" opacity=".7"/>`).join('');
-  if(snow)s+=`<rect y="${GY-2}" width="1000" height="10" rx="5" fill="#fff"/>`+Array.from({length:10},(_,i)=>`<ellipse cx="${i*110+40}" cy="${GY+14}" rx="40" ry="5" fill="#fff" opacity=".8"/>`).join('');
-  if(wet)s+=Array.from({length:6},(_,i)=>`<ellipse class="pud" style="animation-delay:-${i*.4}s" cx="${i*170+70}" cy="${GY+30}" rx="46" ry="5" fill="#cfe0f2" opacity=".45"/>`).join('');
-  // tree
-  s+=`<g stroke="${ink}" stroke-opacity=".35" stroke-width="2"><rect x="532" y="${GY-40}" width="10" height="44" fill="${shade('#7a5240',f)}"/><g class="sway2"><circle cx="537" cy="${GY-62}" r="26" fill="${shade(snow?'#cfe0dc':'#6aa67e',f)}"/><circle cx="520" cy="${GY-50}" r="18" fill="${shade(snow?'#e8f0ee':'#7fb88e',f)}"/><circle cx="556" cy="${GY-48}" r="17" fill="${shade(snow?'#dfe9e6':'#5f9a6e',f)}"/></g></g>`;
-  // lamps
-  const lampOn=night||grey;
-  s+=[140,410,700,930].map(x=>`<g>${lampOn?`<circle cx="${x}" cy="${GY-66}" r="38" fill="url(#lamp)"/>`:''}<rect x="${x-2}" y="${GY-60}" width="4" height="62" fill="${night?'#0d1028':'#3b2a3a'}"/><path d="M${x-10} ${GY-62}h20l-4-14h-12z" fill="${lampOn?'#ffe3a3':'#3b2a3a'}" stroke="${night?'#0d1028':'#3b2a3a'}" stroke-width="2"/><path d="M${x-12} ${GY-76}h24l-12-8z" fill="${night?'#0d1028':'#3b2a3a'}"/>${wet&&lampOn?`<rect x="${x-6}" y="${GY+8}" width="12" height="30" fill="#ffd36b" opacity=".25"/>`:''}</g>`).join('');
+  // mountains
+  s+=`<g stroke="${ink}" stroke-opacity=".2" stroke-width="2"><path d="M-20 270L90 150L160 200L260 110L360 190L430 150L520 230L520 270z" fill="${shade('#9aa9d1',f)}"/><path d="M480 270L600 130L680 180L780 90L880 170L960 140L1030 200V270z" fill="${shade('#8e9fca',f)}"/></g>`;
+  s+=`<path d="M260 110L238 140l14-4 10 10 8-12 14 6z M780 90L756 124l14-4 10 10 10-14 14 8z M90 150L74 172l10-3 8 8 8-10z M600 130L584 152l10-3 8 8 8-9z" fill="#fff" opacity="${night?.7:.95}"/>`;
+  s+=`<path d="M-20 270Q150 214 330 236T700 226T1030 240V280H-20z" fill="${shade('#7aa58f',f*.92)}"/>`;
+  // far forest
+  s+=Array.from({length:26},(_,i)=>pine(i*40+((i*17)%20),262+(i%3)*4,34+(i*7)%18,shade('#4f7f6a',f*.95),snow,ink)).join('');
+  // lake
+  s+=`<rect y="266" width="1000" height="34" fill="${shade(night?'#2b3466':grey?'#8fa3b5':'#8fc3d9',1)}"/>`;
+  s+=Array.from({length:9},(_,i)=>`<rect class="shim" style="animation-delay:-${i*.5}s" x="${i*115+20}" y="${272+(i%3)*8}" width="${40+(i%3)*20}" height="2" rx="1" fill="#fff" opacity=".5"/>`).join('');
+  if(!night&&clearish)s+=`<ellipse cx="750" cy="280" rx="26" ry="4" fill="#fff3b0" opacity=".7"/>`;
+  if(night&&clearish)s+=`<ellipse cx="750" cy="282" rx="18" ry="3" fill="#f4f1dc" opacity=".55"/>`;
+  if(wet)s+=Array.from({length:8},(_,i)=>`<ellipse class="rip" style="animation-delay:-${i*.35}s" cx="${i*125+50}" cy="${276+(i%3)*7}" rx="10" ry="2.5" fill="none" stroke="#fff" stroke-width="1.5"/>`).join('');
+  // boat
+  s+=`<g class="boat"><path d="M300 284h40l-6 7h-28z" fill="${shade('#a66b4f',f)}"/><path d="M318 284v-22l14 18z" fill="${shade('#fff4e6',f)}"/></g>`;
+  // near hills
+  s+=`<path d="M-20 300Q200 280 420 296T820 288T1030 296V400H-20z" fill="${snow?'#eef3f7':shade('#86b77a',f)}" stroke="${ink}" stroke-opacity=".15" stroke-width="2"/>`;
+  // cabin
+  s+=`<g transform="translate(150 262)" stroke="${ink}" stroke-opacity=".4" stroke-width="2"><rect x="0" y="0" width="64" height="40" fill="${shade('#a66b4f',f)}"/>${[8,16,24,32].map(y=>`<path d="M0 ${y}h64" stroke-opacity=".25"/>`).join('')}<path d="M-8 2L32-26L72 2z" fill="${shade('#8a4f5c',f)}"/>${snow?'<path d="M14-13L32-26L50-13q-9 5-18 0q-9 5-18 0z" fill="#fff" stroke="none"/>':''}<rect x="44" y="-30" width="10" height="20" fill="${shade('#6b4a3a',f)}"/><rect x="8" y="12" width="16" height="14" rx="3" fill="${night||grey?'#ffd36b':'#cfe3f2'}"/><rect x="34" y="14" width="14" height="26" rx="6" fill="${shade('#6b3f4a',f)}"/></g>`;
+  if(night||grey||snow)s+=`<circle class="smk" cx="199" cy="226" r="6" fill="#fff" opacity=".5"/><circle class="smk" style="animation-delay:-3s" cx="199" cy="226" r="5" fill="#fff" opacity=".5"/>`;
+  if(night||grey)s+=`<circle cx="166" cy="281" r="30" fill="url(#lamp)"/>`;
+  // near trees
+  const round=(x,y,r,c)=>`<g stroke="${ink}" stroke-opacity=".3" stroke-width="2"><rect x="${x-5}" y="${y-r*.6}" width="10" height="${r*.9}" fill="#6b4a3a"/><g class="sway2"><circle cx="${x}" cy="${y-r*1.2}" r="${r}" fill="${shade(snow?'#d6e4e0':c,f)}"/><circle cx="${x-r*.6}" cy="${y-r*.7}" r="${r*.7}" fill="${shade(snow?'#eef4f2':c,f*1.08)}"/><circle cx="${x+r*.6}" cy="${y-r*.75}" r="${r*.65}" fill="${shade(snow?'#e3ecea':c,f*.9)}"/></g></g>`;
+  s+=pine(40,330,110,shade('#3f6f58',f),snow,ink)+pine(90,340,80,shade('#4f8064',f),snow,ink)+round(880,330,34,'#6aa67e')+pine(950,336,96,shade('#3f6f58',f),snow,ink)+round(610,322,22,'#7fb88e');
+  // path
+  s+=`<path d="M470 400Q500 360 450 330T480 300" stroke="${snow?'#dfe7ee':shade('#e8d3a8',f)}" stroke-width="26" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  // fox
+  const fx=shade('#e07a3f',f);
+  s+=`<g transform="translate(690 322)" stroke="${ink}" stroke-opacity=".35" stroke-width="1.5"><path class="tail" d="M-14 0q-26 2-22-20q8 10 20 8z" fill="${fx}"/><path d="M-34-18l-4-4 6 1z" fill="#fff"/><ellipse cx="0" cy="-6" rx="14" ry="12" fill="${fx}"/><ellipse cx="2" cy="-2" rx="7" ry="8" fill="#fff4e6"/><path d="M-6-14q8-14 16 0q-2 8-8 9q-6-1-8-9z" fill="${fx}"/><path d="M-6-14l-2-12 8 7zM10-14l3-12-8 7z" fill="${fx}"/><circle cx="-1" cy="-13" r="1.4" fill="${ink}"/><circle cx="6" cy="-13" r="1.4" fill="${ink}"/><circle cx="2.5" cy="-9" r="1.6" fill="${ink}"/></g>`;
+  // meadow flowers
+  if(!snow){const FC=['#f08aa8','#ffd36b','#b892f0','#fff4e6','#e9535f','#7fa5ff'];
+    s+=Array.from({length:34},(_,i)=>{const x=(i*61+13)%1000,y=330+(i*23)%62;if((x>420&&x<540))return '';return `<g class="sway" style="animation-delay:-${(i%9)*.4}s"><path d="M${x} ${y}v-12" stroke="${shade('#4f9a62',f)}" stroke-width="2"/><circle cx="${x}" cy="${y-14}" r="${3+(i%3)}" fill="${shade(FC[i%6],f)}"/><circle cx="${x}" cy="${y-14}" r="1.4" fill="${shade('#ffd36b',f)}"/></g>`}).join('');
+    s+=`<g transform="translate(390 372)"><rect x="-2" y="-8" width="4" height="10" fill="#fff4e6"/><path d="M-10-8a10 8 0 0 1 20 0z" fill="${shade('#e9535f',f)}"/><circle cx="-4" cy="-12" r="1.5" fill="#fff"/><circle cx="3" cy="-11" r="1.5" fill="#fff"/></g>`}
+  s+=Array.from({length:20},(_,i)=>{const x=(i*97)%1000,y=356+(i*37)%40;return `<path d="M${x} ${y}l-3-9M${x} ${y}l2-11M${x} ${y}l6-8" stroke="${shade(snow?'#c9d6df':'#5f9a6e',f)}" stroke-width="2" fill="none"/>`}).join('');
+  // birds and fireflies
+  if(!night&&clearish)s+=`<g class="birds" stroke="#3b2a3a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M300 120q6-6 12 0q6-6 12 0"/><path d="M330 100q5-5 10 0q5-5 10 0"/><path d="M280 96q4-4 8 0q4-4 8 0"/></g>`;
+  if(night&&!wet&&!snow)s+=Array.from({length:16},(_,i)=>`<circle class="ff" style="animation-delay:-${(i*.6)%4}s" cx="${(i*67+30)%1000}" cy="${318+(i*19)%60}" r="2.5" fill="#fff6a0"/>`).join('');
   return s;
 }
 function draw(){
@@ -149,8 +151,8 @@ function draw(){
   const clouds={clear:[],rainbow:[[220,110,70]],partly:[[230,120,80],[600,80,70]],cloudy:[[160,90,110],[480,70,130],[820,110,100],[640,150,80]],fog:[[300,90,110],[760,80,100]],drizzle:[[200,80,120],[520,60,130],[840,90,110]],rain:[[160,70,130],[480,50,150],[820,80,130],[340,120,90]],snow:[[200,80,120],[560,60,130],[860,90,110]],storm:[[150,60,140],[480,40,160],[820,70,140],[330,110,100],[650,110,100]]}[kind];
   s+=clouds.map((c,i)=>cloud(c[0],c[1],c[2],cc,night?.9:.95,'cl',i*15)).join('');
   if(kind==='storm')s+=`<path class="fl" d="M520 120l-30 70h26l-22 70 60-90h-28l24-50z" fill="#fff6b0"/>`;
-  s+=city(night,grey,wet,kind);
-  if(kind==='fog')s+=[230,280,330].map((y,i)=>`<rect class="fog" style="animation-delay:-${i*5}s" x="-80" y="${y}" width="1160" height="34" rx="17" fill="#fff" opacity="${.35+i*.1}"/>`).join('');
+  s+=nature(night,grey,wet,kind);
+  if(kind==='fog')s+=[220,270,320].map((y,i)=>`<rect class="fog" style="animation-delay:-${i*5}s" x="-80" y="${y}" width="1160" height="34" rx="17" fill="#fff" opacity="${.35+i*.1}"/>`).join('');
   s+=`<rect width="1000" height="170" fill="url(#scrim)" pointer-events="none"/>`;
   s+=`<rect width="1000" height="400" filter="url(#grain)" opacity=".22" pointer-events="none"/>`;
   if(wet){const n=kind==='drizzle'?45:kind==='rain'?90:120,len=kind==='drizzle'?10:18;
