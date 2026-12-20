@@ -3,176 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weather and mood sky</title>
+<title>Café window weather</title>
 <style>
 html,body{margin:0;height:100%;background:transparent;font:15px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden}
-.box{position:relative;height:100%;min-height:280px;border-radius:22px;overflow:hidden;color:#fff}
+.box{position:relative;height:100%;min-height:280px;border-radius:22px;overflow:hidden;color:#fff;background:#2a2230}
 svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.top{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}
-h1{margin:0;font:500 clamp(26px,5vw,44px)/1.05 Georgia,"Iowan Old Style",serif;text-shadow:0 1px 3px rgba(0,0,0,.45),0 2px 14px rgba(0,0,0,.35)}
-.hi{font-weight:700;font-size:14px;opacity:.95;margin-bottom:4px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
-.sub{margin-top:4px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.35)}
-.tabs,.moods{display:flex;background:rgba(20,16,40,.35);border-radius:999px;padding:3px;gap:2px}
-button{font:inherit;font-weight:700;border:0;border-radius:999px;background:transparent;color:#fff;min-height:34px;padding:0 12px;cursor:pointer}
-button[aria-pressed=true]{background:#fff;color:#2b2140}
+.top{position:absolute;left:16px;right:16px;top:12px;display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap;pointer-events:none}
+.top>*{pointer-events:auto}
+.hi{font-weight:700;font-size:14px;margin-bottom:2px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+h1{margin:0;font:500 clamp(24px,4.6vw,40px)/1.05 Georgia,"Iowan Old Style",serif;text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
+.sub{margin-top:4px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;background:rgba(20,16,30,.45);color:#fff;min-height:34px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true],.solid{background:#fff;color:#2b2140}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.bot{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
-form{display:flex;gap:6px;background:rgba(20,16,40,.35);border-radius:999px;padding:3px}
-input{font:inherit;font-size:16px;border:0;border-radius:999px;padding:0 12px;min-height:34px;width:min(220px,48vw);background:rgba(255,255,255,.9);color:#2b2140}
+.right{display:flex;flex-direction:column;align-items:end;gap:6px}
+form{display:flex;gap:6px;background:rgba(20,16,30,.45);border-radius:999px;padding:3px}
+input{font:inherit;font-size:16px;border:0;border-radius:999px;padding:0 12px;min-height:34px;width:min(190px,42vw);background:rgba(255,255,255,.92);color:#2b2140}
+.pick{position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.err{font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:13px;max-width:260px;text-align:right}
 [hidden]{display:none!important}
-.solid{background:#fff;color:#2b2140}
-.err{position:absolute;left:16px;bottom:56px;right:16px;text-align:center;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 @media(prefers-reduced-motion:no-preference){
  .rd{animation:fall linear infinite}.sn{animation:snow linear infinite}
  .cl{animation:drift 60s linear infinite alternate}
  .fl{animation:flash 7s infinite}
  .fog{animation:fogm 18s ease-in-out infinite alternate}
  .tw{animation:tw 3s ease-in-out infinite alternate}
- .rb{animation:rb 2.5s ease-out}
- .smk{animation:smk 6s ease-out infinite}
- .tail{animation:tail 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 100%}
- .birds{animation:birds 26s linear infinite}
- .sway2{animation:sway2 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
- .pud{animation:pud 1.6s ease-in-out infinite alternate}
- .sway{animation:sway 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
- .shim{animation:pud 2.2s ease-in-out infinite alternate}
- .rip{animation:rip 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
- .boat{animation:bob 5s ease-in-out infinite alternate}
- .ff{animation:ff 4s ease-in-out infinite alternate}
+ .stm{animation:stm 3.5s ease-out infinite}
+ .drip{animation:drip linear infinite}
+ .walk{animation:walk 38s linear infinite}
+ .bob{animation:bob .6s ease-in-out infinite alternate}
+ .bulb{animation:bulb 4s ease-in-out infinite alternate}
+ .tail{animation:tail 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+ .shim{animation:shim 2.4s ease-in-out infinite alternate}
 }
-@keyframes fall{from{transform:translate(0,-60px)}to{transform:translate(-40px,420px)}}
-@keyframes snow{from{transform:translate(0,-30px)}to{transform:translate(30px,420px)}}
+@keyframes fall{from{transform:translate(0,-60px)}to{transform:translate(-40px,440px)}}
+@keyframes snow{from{transform:translate(0,-30px)}to{transform:translate(30px,440px)}}
 @keyframes drift{to{transform:translateX(80px)}}
-@keyframes flash{0%,88%,92%,100%{opacity:0}89%,91%{opacity:.85}}
+@keyframes flash{0%,88%,92%,100%{opacity:0}89%,91%{opacity:.8}}
 @keyframes fogm{to{transform:translateX(-60px)}}
 @keyframes tw{from{opacity:.25}to{opacity:1}}
-@keyframes rb{from{opacity:0}to{opacity:.85}}
-@keyframes tail{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
-@keyframes birds{from{transform:translate(-400px,20px)}to{transform:translate(900px,-30px)}}
-@keyframes sway2{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
-@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-@keyframes rip{from{transform:scale(.3);opacity:.9}to{transform:scale(2.2);opacity:0}}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(2px)}}
-@keyframes ff{0%{opacity:.1;transform:translate(0,0)}50%{opacity:1}100%{opacity:.2;transform:translate(14px,-12px)}}
-@keyframes pud{from{opacity:.3}to{opacity:.6}}
-@keyframes smk{from{transform:translate(0,0);opacity:.6}to{transform:translate(14px,-50px);opacity:0}}
+@keyframes stm{from{transform:translate(0,0);opacity:.7}to{transform:translate(4px,-22px);opacity:0}}
+@keyframes drip{from{transform:translateY(0);opacity:.9}to{transform:translateY(120px);opacity:.2}}
+@keyframes walk{from{transform:translateX(-160px)}to{transform:translateX(1160px)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes bulb{from{opacity:.75}to{opacity:1}}
+@keyframes tail{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@keyframes shim{from{opacity:.25}to{opacity:.55}}
 </style>
 </head>
 <body>
 <div class="box">
-  <svg id="sky" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sky"></svg>
+  <svg id="sky" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Café window"></svg>
   <div class="top">
-    <div><div class="hi" id="hi"></div><h1 id="title">Good</h1><div class="sub" id="sub"></div></div>
-    <div class="tabs" role="group" aria-label="Show"><button id="tMood">Mood</button><button id="tWx">Weather</button></div>
+    <div><div class="hi" id="hi"></div><h1 id="title">Café weather</h1><div class="sub" id="sub"></div></div>
+    <div class="right">
+      <button id="place" aria-expanded="false">Set your city</button>
+      <form id="wf" hidden><input id="city" placeholder="Your city" aria-label="City" autocomplete="off"><button class="solid">Set</button><button type="button" id="unit">°C</button></form>
+      <div class="err" id="err" hidden></div>
+    </div>
   </div>
-  <div class="err" id="err" hidden></div>
-  <div class="bot">
-    <div class="moods" id="moods" role="group" aria-label="Mood"></div>
-    <div class="moods" id="pick" role="group" aria-label="Today's weather" hidden></div><form id="wf" hidden><input id="city" placeholder="Your city" aria-label="City" autocomplete="off"><button class="solid">Set</button><button type="button" id="unit" aria-label="Switch units">°C</button></form>
-  </div>
+  <div class="pick" id="pick" role="group" aria-label="Today's weather" hidden></div>
 </div>
 <script>
 {
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,'0');
 const today=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const MOODS=[['Heavy','storm'],['Low','drizzle'],['Okay','cloudy'],['Good','partly'],['Bright','rainbow']];
-const NAMES={clear:'Clear',partly:'Partly cloudy',cloudy:'Cloudy',fog:'Foggy',drizzle:'Drizzle',rain:'Rain',snow:'Snow',storm:'Thunderstorm',rainbow:'Rainbow'};
-let st={mode:'mood',mood:{},pick:{},blocked:false,city:null,unit:/^en-US/.test(navigator.language)?'F':'C',wx:null};
-try{Object.assign(st,JSON.parse(localStorage.getItem('sky.block')||'{}'))}catch(e){}
-st.pick??={};
-const save=()=>{try{localStorage.setItem('sky.block',JSON.stringify(st))}catch(e){}};
+const NAMES={clear:'Clear',partly:'Partly cloudy',cloudy:'Cloudy',fog:'Foggy',drizzle:'Drizzle',rain:'Rain',snow:'Snow',storm:'Thunderstorm'};
 const PICKS=['clear','partly','cloudy','rain','snow','storm','fog'],PNAME={clear:'Sun',partly:'Some sun',cloudy:'Cloud',rain:'Rain',snow:'Snow',storm:'Storm',fog:'Fog'};
-const isNight=()=>{const h=new Date().getHours();return h<6||h>=20};
+let st={pick:{},blocked:false,city:null,unit:/^en-US/.test(navigator.language)?'F':'C',wx:null};
+try{const o=JSON.parse(localStorage.getItem('cafe.sky')||'{}');Object.assign(st,o)}catch(e){}
+st.pick??={};
+const save=()=>{try{localStorage.setItem('cafe.sky',JSON.stringify(st))}catch(e){}};
 const wmo=c=>c===0?'clear':c<=2?'partly':c===3?'cloudy':c<=48?'fog':c<=57?'drizzle':c<=67||(c>=80&&c<=82)?'rain':c<=77||c===85||c===86?'snow':c>=95?'storm':'cloudy';
-
-function cloud(x,y,w,col,o,cls='cl',d=0){return `<g class="${cls}" style="animation-delay:-${d}s" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.32}" fill="${col}" stroke="#3b2a3a" stroke-opacity=".12" stroke-width="2"/><ellipse cx="${x-w*.38}" cy="${y-w*.08}" rx="${w*.42}" ry="${w*.3}" fill="${col}"/><ellipse cx="${x+w*.22}" cy="${y-w*.2}" rx="${w*.45}" ry="${w*.38}" fill="${col}"/></g>`}
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(Math.min(255,v*f)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
-function pine(x,y,h,c,sn,ink){const w=h*.42;let d='';for(let i=0;i<3;i++){const ty=y-h+i*h*.26,bw=w*(.55+i*.25);d+=`<path d="M${x} ${ty}L${x+bw} ${ty+h*.42}H${x-bw}z" fill="${c}"/>`;if(sn)d+=`<path d="M${x} ${ty}L${x+bw*.45} ${ty+h*.18}q-${bw*.22} 5-${bw*.45} 0q-${bw*.22} 5-${bw*.45} 0z" fill="#fff" stroke="none"/>`}return `<g stroke="${ink}" stroke-opacity=".3" stroke-width="1.5"><rect x="${x-3}" y="${y-h*.18}" width="6" height="${h*.2}" fill="#6b4a3a"/>${d}</g>`}
-function nature(night,grey,wet,kind){
-  const f=night?.42:grey?.86:1,ink=night?'#0d1028':'#3b2a3a',snow=kind==='snow',clearish=['clear','partly','rainbow'].includes(kind);
-  let s='';
-  // mountains
-  s+=`<g stroke="${ink}" stroke-opacity=".2" stroke-width="2"><path d="M-20 270L90 150L160 200L260 110L360 190L430 150L520 230L520 270z" fill="${shade('#9aa9d1',f)}"/><path d="M480 270L600 130L680 180L780 90L880 170L960 140L1030 200V270z" fill="${shade('#8e9fca',f)}"/></g>`;
-  s+=`<path d="M260 110L238 140l14-4 10 10 8-12 14 6z M780 90L756 124l14-4 10 10 10-14 14 8z M90 150L74 172l10-3 8 8 8-10z M600 130L584 152l10-3 8 8 8-9z" fill="#fff" opacity="${night?.7:.95}"/>`;
-  s+=`<path d="M-20 270Q150 214 330 236T700 226T1030 240V280H-20z" fill="${shade('#7aa58f',f*.92)}"/>`;
-  // far forest
-  s+=Array.from({length:26},(_,i)=>pine(i*40+((i*17)%20),262+(i%3)*4,34+(i*7)%18,shade('#4f7f6a',f*.95),snow,ink)).join('');
-  // lake
-  s+=`<rect y="266" width="1000" height="34" fill="${shade(night?'#2b3466':grey?'#8fa3b5':'#8fc3d9',1)}"/>`;
-  s+=Array.from({length:9},(_,i)=>`<rect class="shim" style="animation-delay:-${i*.5}s" x="${i*115+20}" y="${272+(i%3)*8}" width="${40+(i%3)*20}" height="2" rx="1" fill="#fff" opacity=".5"/>`).join('');
-  if(!night&&clearish)s+=`<ellipse cx="750" cy="280" rx="26" ry="4" fill="#fff3b0" opacity=".7"/>`;
-  if(night&&clearish)s+=`<ellipse cx="750" cy="282" rx="18" ry="3" fill="#f4f1dc" opacity=".55"/>`;
-  if(wet)s+=Array.from({length:8},(_,i)=>`<ellipse class="rip" style="animation-delay:-${i*.35}s" cx="${i*125+50}" cy="${276+(i%3)*7}" rx="10" ry="2.5" fill="none" stroke="#fff" stroke-width="1.5"/>`).join('');
-  // boat
-  s+=`<g class="boat"><path d="M300 284h40l-6 7h-28z" fill="${shade('#a66b4f',f)}"/><path d="M318 284v-22l14 18z" fill="${shade('#fff4e6',f)}"/></g>`;
-  // near hills
-  s+=`<path d="M-20 300Q200 280 420 296T820 288T1030 296V400H-20z" fill="${snow?'#eef3f7':shade('#86b77a',f)}" stroke="${ink}" stroke-opacity=".15" stroke-width="2"/>`;
-  // cabin
-  s+=`<g transform="translate(150 262)" stroke="${ink}" stroke-opacity=".4" stroke-width="2"><rect x="0" y="0" width="64" height="40" fill="${shade('#a66b4f',f)}"/>${[8,16,24,32].map(y=>`<path d="M0 ${y}h64" stroke-opacity=".25"/>`).join('')}<path d="M-8 2L32-26L72 2z" fill="${shade('#8a4f5c',f)}"/>${snow?'<path d="M14-13L32-26L50-13q-9 5-18 0q-9 5-18 0z" fill="#fff" stroke="none"/>':''}<rect x="44" y="-30" width="10" height="20" fill="${shade('#6b4a3a',f)}"/><rect x="8" y="12" width="16" height="14" rx="3" fill="${night||grey?'#ffd36b':'#cfe3f2'}"/><rect x="34" y="14" width="14" height="26" rx="6" fill="${shade('#6b3f4a',f)}"/></g>`;
-  if(night||grey||snow)s+=`<circle class="smk" cx="199" cy="226" r="6" fill="#fff" opacity=".5"/><circle class="smk" style="animation-delay:-3s" cx="199" cy="226" r="5" fill="#fff" opacity=".5"/>`;
-  if(night||grey)s+=`<circle cx="166" cy="281" r="30" fill="url(#lamp)"/>`;
-  // near trees
-  const round=(x,y,r,c)=>`<g stroke="${ink}" stroke-opacity=".3" stroke-width="2"><rect x="${x-5}" y="${y-r*.6}" width="10" height="${r*.9}" fill="#6b4a3a"/><g class="sway2"><circle cx="${x}" cy="${y-r*1.2}" r="${r}" fill="${shade(snow?'#d6e4e0':c,f)}"/><circle cx="${x-r*.6}" cy="${y-r*.7}" r="${r*.7}" fill="${shade(snow?'#eef4f2':c,f*1.08)}"/><circle cx="${x+r*.6}" cy="${y-r*.75}" r="${r*.65}" fill="${shade(snow?'#e3ecea':c,f*.9)}"/></g></g>`;
-  s+=pine(40,330,110,shade('#3f6f58',f),snow,ink)+pine(90,340,80,shade('#4f8064',f),snow,ink)+round(880,330,34,'#6aa67e')+pine(950,336,96,shade('#3f6f58',f),snow,ink)+round(610,322,22,'#7fb88e');
-  // path
-  s+=`<path d="M470 400Q500 360 450 330T480 300" stroke="${snow?'#dfe7ee':shade('#e8d3a8',f)}" stroke-width="26" fill="none" stroke-linecap="round" opacity=".9"/>`;
-  // fox
-  const fx=shade('#e07a3f',f);
-  s+=`<g transform="translate(690 322)" stroke="${ink}" stroke-opacity=".35" stroke-width="1.5"><path class="tail" d="M-14 0q-26 2-22-20q8 10 20 8z" fill="${fx}"/><path d="M-34-18l-4-4 6 1z" fill="#fff"/><ellipse cx="0" cy="-6" rx="14" ry="12" fill="${fx}"/><ellipse cx="2" cy="-2" rx="7" ry="8" fill="#fff4e6"/><path d="M-6-14q8-14 16 0q-2 8-8 9q-6-1-8-9z" fill="${fx}"/><path d="M-6-14l-2-12 8 7zM10-14l3-12-8 7z" fill="${fx}"/><circle cx="-1" cy="-13" r="1.4" fill="${ink}"/><circle cx="6" cy="-13" r="1.4" fill="${ink}"/><circle cx="2.5" cy="-9" r="1.6" fill="${ink}"/></g>`;
-  // meadow flowers
-  if(!snow){const FC=['#f08aa8','#ffd36b','#b892f0','#fff4e6','#e9535f','#7fa5ff'];
-    s+=Array.from({length:34},(_,i)=>{const x=(i*61+13)%1000,y=330+(i*23)%62;if((x>420&&x<540))return '';return `<g class="sway" style="animation-delay:-${(i%9)*.4}s"><path d="M${x} ${y}v-12" stroke="${shade('#4f9a62',f)}" stroke-width="2"/><circle cx="${x}" cy="${y-14}" r="${3+(i%3)}" fill="${shade(FC[i%6],f)}"/><circle cx="${x}" cy="${y-14}" r="1.4" fill="${shade('#ffd36b',f)}"/></g>`}).join('');
-    s+=`<g transform="translate(390 372)"><rect x="-2" y="-8" width="4" height="10" fill="#fff4e6"/><path d="M-10-8a10 8 0 0 1 20 0z" fill="${shade('#e9535f',f)}"/><circle cx="-4" cy="-12" r="1.5" fill="#fff"/><circle cx="3" cy="-11" r="1.5" fill="#fff"/></g>`}
-  s+=Array.from({length:20},(_,i)=>{const x=(i*97)%1000,y=356+(i*37)%40;return `<path d="M${x} ${y}l-3-9M${x} ${y}l2-11M${x} ${y}l6-8" stroke="${shade(snow?'#c9d6df':'#5f9a6e',f)}" stroke-width="2" fill="none"/>`}).join('');
-  // birds and fireflies
-  if(!night&&clearish)s+=`<g class="birds" stroke="#3b2a3a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M300 120q6-6 12 0q6-6 12 0"/><path d="M330 100q5-5 10 0q5-5 10 0"/><path d="M280 96q4-4 8 0q4-4 8 0"/></g>`;
-  if(night&&!wet&&!snow)s+=Array.from({length:16},(_,i)=>`<circle class="ff" style="animation-delay:-${(i*.6)%4}s" cx="${(i*67+30)%1000}" cy="${318+(i*19)%60}" r="2.5" fill="#fff6a0"/>`).join('');
-  return s;
+const mix=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);return '#'+[16,8,0].map(k=>Math.round(((A>>k)&255)*(1-t)+((B>>k)&255)*t).toString(16).padStart(2,'0')).join('')};
+const ESC=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function phaseOf(h,wxDay){if(wxDay===false&&h>=6&&h<20)return h<12?'dawn':'dusk';return h<5||h>=21?'night':h<8?'dawn':h<17?'day':'dusk'}
+
+/* a storybook person; x = centre, floor = feet or seat line */
+function person(x,y,o,ink){
+  const k=`stroke="${ink}" stroke-opacity=".45" stroke-width="1.5"`;
+  let s=`<g ${k}>`;
+  if(o.sit){
+    s+=`<path d="M${x-8} ${y}h${o.face>0?24:-24}v4h${o.face>0?-20:20}v22h-5z" fill="${o.legs}"/><path d="M${x+(o.face>0?14:-14)} ${y+26}h${o.face>0?8:-8}" stroke-width="3"/>`;
+    s+=`<path d="M${x-13} ${y+2}q-2-44 13-48q15 4 13 48z" fill="${o.coat}"/>`;
+  }else{
+    s+=`<rect x="${x-9}" y="${y-22}" width="7" height="22" fill="${o.legs}"/><rect x="${x+2}" y="${y-22}" width="7" height="22" fill="${o.legs}"/>`;
+    s+=`<path d="M${x-15} ${y-16}q-2-52 15-56q17 4 15 56z" fill="${o.coat}"/>`;
+  }
+  const hy=o.sit?y-56:y-84;
+  s+=`<rect x="${x-9}" y="${hy+10}" width="18" height="8" rx="4" fill="${o.scarf}"/>`;
+  s+=`<circle cx="${x}" cy="${hy}" r="11" fill="#f2c9a8"/>`;
+  if(o.hair)s+=`<path d="M${x-12} ${hy+4}q-2-18 12-17q14-1 12 17q-4-10-12-10q-8 0-12 10z" fill="${o.hair}"/>`;
+  if(o.hat)s+=`<path d="M${x-12} ${hy-2}a12 12 0 0 1 24 0z" fill="${o.hat}"/><circle cx="${x}" cy="${hy-15}" r="3" fill="${o.hat}"/>`;
+  s+=`<circle cx="${x+(o.face>0?4:-4)}" cy="${hy+1}" r="1.2" fill="${ink}" stroke="none"/>`;
+  if(o.mug){const mx=x+(o.face>0?10:-18);s+=`<rect x="${mx}" y="${hy+22}" width="8" height="9" rx="2" fill="#fff"/><circle class="stm" cx="${mx+4}" cy="${hy+18}" r="2.5" fill="#fff" opacity=".6" stroke="none"/>`}
+  return s+'</g>';
 }
 function draw(){
-  const night=st.mode==='weather'&&st.wx?!st.wx.day:isNight();
-  const PK=st.pick[today()],kind=st.mode==='weather'?(st.blocked?(PK||'partly'):(st.wx?.kind||'cloudy')):MOODS[st.mood[today()]??3][1];
-  const wet=['drizzle','rain','storm'].includes(kind),grey=wet||kind==='cloudy'||kind==='fog'||kind==='snow';
-  const sky=night?(grey?['#1c2236','#2c3350','#3b4262']:['#0b1130','#1d2556','#33396e'])
-    :kind==='storm'?['#3c4257','#59607a','#7a8099']:wet?['#6f7d96','#97a4b8','#b9c3d1']:kind==='snow'?['#a9b8cc','#cbd6e3','#e8eef5']:kind==='fog'?['#b9c0c9','#d4d8dd','#e7e9ec']:kind==='cloudy'?['#8fa6c2','#b6c6d8','#d9e3ec']:['#7db4e6','#b9dcf2','#f8ead6'];
-  const land=night?['#1f2752','#1a2148','#141f2e']:grey?['#7f97a0','#5f7f73','#4a6a5d']:['#7fb0a0','#5fa076','#478a5c'];
-  let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset=".65" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient>
-  <radialGradient id="sun"><stop offset="0" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
-  <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1430" stop-opacity=".45"/><stop offset="1" stop-color="#1a1430" stop-opacity="0"/></linearGradient>
-  <radialGradient id="lamp"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
-  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .18 0 0 0 0 .12 0 0 0 .55 0"/></filter>
-  <mask id="moon"><rect width="1000" height="400" fill="#fff"/><circle cx="764" cy="80" r="26" fill="#000"/></mask></defs>
-  <rect width="1000" height="400" fill="url(#g)"/>`;
-  if(night&&!grey)s+=Array.from({length:55},(_,i)=>`<circle class="tw" style="animation-delay:-${(i%7)*.4}s" cx="${(i*163)%1000}" cy="${(i*71)%210}" r="${i%5?1:1.7}" fill="#fff"/>`).join('');
-  if(['clear','partly','rainbow'].includes(kind))s+=night?`<circle cx="750" cy="90" r="30" fill="#f4f1dc" mask="url(#moon)"/>`:`<circle cx="750" cy="100" r="140" fill="url(#sun)"/><circle cx="750" cy="100" r="46" fill="#ffe680"/>`;
-  if(kind==='rainbow'&&!night)s+=`<g class="rb" opacity=".85" fill="none" stroke-width="14">${['#f28b82','#fbbc6b','#fff08a','#a8e6a1','#8fc7ff','#b8a4f5'].map((c,i)=>`<path d="M120 330A${300-i*14} ${250-i*14} 0 0 1 ${720-i*28} 330" stroke="${c}"/>`).join('')}</g>`;
-  const cc=night?'#59607e':kind==='storm'?'#4b5066':wet?'#8a95a8':grey?'#e9edf2':'#ffffff';
-  const clouds={clear:[],rainbow:[[220,110,70]],partly:[[230,120,80],[600,80,70]],cloudy:[[160,90,110],[480,70,130],[820,110,100],[640,150,80]],fog:[[300,90,110],[760,80,100]],drizzle:[[200,80,120],[520,60,130],[840,90,110]],rain:[[160,70,130],[480,50,150],[820,80,130],[340,120,90]],snow:[[200,80,120],[560,60,130],[860,90,110]],storm:[[150,60,140],[480,40,160],[820,70,140],[330,110,100],[650,110,100]]}[kind];
-  s+=clouds.map((c,i)=>cloud(c[0],c[1],c[2],cc,night?.9:.95,'cl',i*15)).join('');
-  if(kind==='storm')s+=`<path class="fl" d="M520 120l-30 70h26l-22 70 60-90h-28l24-50z" fill="#fff6b0"/>`;
-  s+=nature(night,grey,wet,kind);
-  if(kind==='fog')s+=[220,270,320].map((y,i)=>`<rect class="fog" style="animation-delay:-${i*5}s" x="-80" y="${y}" width="1160" height="34" rx="17" fill="#fff" opacity="${.35+i*.1}"/>`).join('');
-  s+=`<rect width="1000" height="170" fill="url(#scrim)" pointer-events="none"/>`;
-  s+=`<rect width="1000" height="400" filter="url(#grain)" opacity=".22" pointer-events="none"/>`;
-  if(wet){const n=kind==='drizzle'?45:kind==='rain'?90:120,len=kind==='drizzle'?10:18;
-    s+=Array.from({length:n},(_,i)=>`<line class="rd" style="animation-duration:${(kind==='drizzle'?1.6:.8)+(i%5)*.12}s;animation-delay:-${(i*.137)%2}s" x1="${(i*53)%1060}" y1="${(i*31)%120}" x2="${(i*53)%1060-4}" y2="${(i*31)%120+len}" stroke="#dfe9f7" stroke-width="2" stroke-linecap="round" opacity=".7"/>`).join('')}
-  if(kind==='snow')s+=Array.from({length:70},(_,i)=>`<circle class="sn" style="animation-duration:${5+(i%6)}s;animation-delay:-${(i*.37)%8}s" cx="${(i*61)%1000}" cy="${(i*29)%100}" r="${2+(i%3)}" fill="#fff" opacity=".9"/>`).join('');
-  const hr=new Date().getHours();$('hi').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  const now=new Date(),h=now.getHours();
+  const live=!st.blocked&&st.wx;
+  const kind=st.blocked?(st.pick[today()]||'partly'):(st.wx?.kind||'cloudy');
+  const phase=phaseOf(h,live?st.wx.day:undefined),night=phase==='night';
+  const open=h>=7&&h<21,busy=h>=10&&h<20;
+  const wet=['drizzle','rain','storm'].includes(kind),grey=wet||['cloudy','fog','snow'].includes(kind),snow=kind==='snow';
+  const ink='#2a1f2e';
+  // light levels
+  const f={dawn:.9,day:1.12,dusk:.72,night:.5}[phase]*(grey?.88:1);
+  const tint={dawn:'#f3b6a6',day:'#ffffff',dusk:'#e98d6a',night:'#2b3266'}[phase];
+  const facade=mix(shade('#7d6f88',f),tint,phase==='day'?0:.18);
+  const skyC={dawn:['#8d9ad6','#f6c6b4'],day:grey?['#9aa9bd','#c9d3df']:['#7db4e6','#cfe8f7'],dusk:['#4a4a8e','#f2a07b'],night:['#0b1130','#27306a']}[phase];
+  const inside=open?(phase==='day'&&!grey?'#ecd5a0':'#f2b44c'):'#4a3a3c';
+  let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyC[0]}"/><stop offset="1" stop-color="${skyC[1]}"/></linearGradient>
+  <radialGradient id="room" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${shade(inside,1.12)}"/><stop offset="1" stop-color="${shade(inside,.72)}"/></radialGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".6"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140f1e" stop-opacity=".55"/><stop offset="1" stop-color="#140f1e" stop-opacity="0"/></linearGradient>
+  <linearGradient id="refl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${phase==='day'?.22:.08}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="wins"><rect x="96" y="176" width="292" height="146"/><rect x="466" y="176" width="292" height="146"/><rect x="806" y="206" width="60" height="50"/></clipPath>
+  <filter id="soft" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="10"/></filter><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .1 0 0 0 .6 0"/></filter></defs>`;
+  // sky strip
+  s+=`<rect width="1000" height="90" fill="url(#g)"/>`;
+  if(night&&!grey)s+=Array.from({length:30},(_,i)=>`<circle class="tw" style="animation-delay:-${(i%7)*.4}s" cx="${(i*163)%1000}" cy="${(i*29)%60+4}" r="${i%4?1:1.6}" fill="#fff"/>`).join('');
+  if(!grey||kind==='partly'){s+=night?`<circle cx="860" cy="34" r="18" fill="#f4f1dc"/><circle cx="868" cy="28" r="15" fill="${skyC[0]}"/>`:`<circle cx="860" cy="40" r="60" fill="url(#glow)"/><circle cx="860" cy="40" r="24" fill="#ffe680"/>`}
+  const cc=night?'#59607e':wet?'#8a95a8':grey?'#e9edf2':'#fff';
+  const cl=(x,y,w,d)=>`<g class="cl" style="animation-delay:-${d}s" opacity=".95"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.3}" fill="${cc}"/><ellipse cx="${x-w*.35}" cy="${y-w*.08}" rx="${w*.4}" ry="${w*.28}" fill="${cc}"/><ellipse cx="${x+w*.22}" cy="${y-w*.18}" rx="${w*.42}" ry="${w*.34}" fill="${cc}"/></g>`;
+  const nc={clear:0,partly:2,cloudy:4,fog:3,drizzle:4,rain:5,snow:4,storm:6}[kind];
+  s+=[[150,40,70],[480,26,90],[700,46,70],[320,52,60],[920,30,70],[60,20,60]].slice(0,nc).map((c,i)=>cl(c[0],c[1],c[2],i*12)).join('');
+  if(kind==='storm')s+=`<path class="fl" d="M600 0l-24 40h18l-16 40 44-56h-20l16-24z" fill="#fff6b0"/>`;
+  // facade
+  s+=`<rect y="62" width="1000" height="278" fill="${facade}"/>`;
+  s+=`<rect y="60" width="1000" height="16" fill="${shade(facade,.8)}"/><rect y="74" width="1000" height="5" fill="${shade(facade,1.15)}"/>`;
+  if(snow)s+=`<rect y="54" width="1000" height="8" rx="4" fill="#fff"/>`;
+  // upper arched windows (apartments)
+  [[110,270],[480,270],[810,120]].forEach(([x,w],i)=>{
+    const lit=(night||phase==='dusk')&&i!==1;
+    s+=`<path d="M${x} 150V112q0-22 ${w/2}-22t${w/2} 22V150z" fill="${lit?'#f2c25c':mix(skyC[1],'#ffffff',.2)}" stroke="${shade(facade,.65)}" stroke-width="8"/>`;
+    s+=`<path d="M${x+w/2} 92V150M${x} 124H${x+w}" stroke="${shade(facade,.65)}" stroke-width="5"/>`;
+    if(snow)s+=`<rect x="${x-8}" y="148" width="${w+16}" height="6" rx="3" fill="#fff"/>`;
+  });
+  // shop sign band
+  s+=`<rect x="70" y="156" width="830" height="14" fill="${shade(facade,.7)}"/>`;
+  // café windows: room
+  s+=`<g clip-path="url(#wins)"><rect x="90" y="170" width="800" height="160" fill="url(#room)"/>`;
+  // back wall details: shelves
+  s+=[120,500].map(x=>`<rect x="${x}" y="206" width="90" height="4" fill="${shade(inside,.6)}"/><rect x="${x+8}" y="194" width="10" height="12" fill="${shade('#a66b4f',open?1:.5)}"/><rect x="${x+24}" y="196" width="8" height="10" fill="${shade('#7fb3b0',open?1:.5)}"/><rect x="${x+40}" y="192" width="12" height="14" fill="${shade('#d98a9b',open?1:.5)}"/>`).join('');
+  // bulbs
+  const bulbs=[170,300,540,680];
+  s+=bulbs.map((x,i)=>{const on=open||i===2;return `<path d="M${x} 176v${30+(i%2)*10}" stroke="${ink}" stroke-width="1.5"/>${on?`<circle class="bulb" style="animation-delay:-${i}s" cx="${x}" cy="${212+(i%2)*10}" r="22" fill="url(#glow)"/>`:''}<circle cx="${x}" cy="${212+(i%2)*10}" r="6" fill="${on?'#fff4c2':'#8a7d70'}" stroke="${ink}" stroke-opacity=".5"/>`}).join('');
+  // counter ledge + stools
+  s+=`<rect x="90" y="262" width="800" height="6" fill="${shade('#6b4a3a',open?1:.6)}"/>`;
+  s+=[150,250,330,560,650,710].map(x=>`<g stroke="${ink}" stroke-opacity=".5"><ellipse cx="${x}" cy="292" rx="14" ry="4" fill="${shade('#4a3a3c',1)}"/><path d="M${x} 296v24M${x-10} 320h20" stroke-width="3"/></g>`).join('');
+  // plants and cups on ledge
+  s+=`<g stroke="${ink}" stroke-opacity=".45"><rect x="222" y="250" width="16" height="12" fill="#c9633f"/><ellipse cx="230" cy="246" rx="11" ry="8" fill="#5f9a6e"/><rect x="598" y="246" width="12" height="16" fill="#c9633f"/><path d="M604 248v-22q-6 2-6 10M604 236q6-4 7 4" stroke="#4f8a62" stroke-width="5" fill="none" stroke-opacity="1"/></g>`;
+  if(open)s+=`<rect x="300" y="254" width="9" height="8" rx="2" fill="#fff"/><rect x="316" y="254" width="9" height="8" rx="2" fill="#fff"/><rect x="676" y="254" width="9" height="8" rx="2" fill="#fff"/>`;
+  // people
+  if(open){
+    s+=person(150,288,{sit:1,face:1,coat:'#c84b4b',legs:'#3f6b4f',scarf:'#2f4f6f',hat:'#3a3550',mug:1},ink);
+    if(busy){s+=person(650,288,{sit:1,face:1,coat:'#e6c79a',legs:'#8a4f5c',scarf:'#3f6b4f',hair:'#5a3424',mug:1},ink);
+      s+=person(712,288,{sit:1,face:-1,coat:'#4f5a7a',legs:'#2e2a3a',scarf:'#b04a3a',hair:'#3a2a24'},ink);}
+    s+=person(540,322,{coat:'#3a3550',legs:'#2e2a3a',scarf:'#3f9a8a',hair:'#8a3a2a'},ink);
+  }
+  // cat: on floor when open, curled on ledge when closed
+  const cx=open?520:330,cy=open?318:258;
+  s+=`<g transform="translate(${cx} ${cy})" stroke="${ink}" stroke-opacity=".4" stroke-width="1.5"><ellipse cx="0" cy="-6" rx="20" ry="8" fill="#f1ece4"/><circle cx="16" cy="-9" r="6.5" fill="#f1ece4"/><path d="M12-14l1-6 4 4zM18-15l3-5 1 6z" fill="#f1ece4"/><path class="tail" d="M-20-4q-10 2-6 8" fill="none" stroke="#f1ece4" stroke-width="4" stroke-opacity="1"/><path d="M14-9h4" stroke-opacity=".8"/></g>`;
+  // glass reflection + painted name
+  s+=`<rect x="90" y="170" width="800" height="160" fill="url(#refl)"/>`;
+  s+=`<text x="116" y="196" fill="#fff" opacity=".55" font-family="Georgia,serif" font-style="italic" font-size="18">Slow days café</text>`;
+  if(wet)s+=Array.from({length:22},(_,i)=>`<circle class="drip" style="animation-duration:${3+(i%5)}s;animation-delay:-${(i*.7)%6}s" cx="${100+(i*67)%780}" cy="${176+(i*13)%40}" r="${1.6+(i%3)*.6}" fill="#fff" opacity=".7"/>`).join('');
+  s+='</g>';
+  // window frames
+  s+=[[90,300],[460,300]].map(([x,w])=>`<rect x="${x}" y="170" width="${w}" height="158" fill="none" stroke="${shade(facade,.6)}" stroke-width="10"/><rect x="${x-6}" y="324" width="${w+12}" height="8" fill="${shade(facade,.55)}"/>${snow?`<rect x="${x-6}" y="319" width="${w+12}" height="6" rx="3" fill="#fff"/>`:''}`).join('');
+  // door
+  s+=`<rect x="796" y="196" width="80" height="136" rx="4" fill="${shade('#3f5a5a',f)}" stroke="${shade(facade,.6)}" stroke-width="8"/><g clip-path="url(#wins)"><rect x="806" y="206" width="60" height="50" fill="url(#room)"/></g><circle cx="864" cy="276" r="3" fill="#e8c46a"/>`;
+  s+=`<g transform="translate(836 262)"><path d="M-10-14l10-8 10 8" stroke="${ink}" fill="none"/><rect x="-24" y="-14" width="48" height="16" rx="3" fill="${open?'#fff4e6':'#3a2f3a'}" stroke="${ink}" stroke-opacity=".5"/><text x="0" y="-2" text-anchor="middle" font-size="10" font-weight="700" fill="${open?'#8a3a2a':'#f2c25c'}">${open?'OPEN':'CLOSED'}</text></g>`;
+  // awning over door
+  s+=`<g>${Array.from({length:6},(_,i)=>`<path d="M${786+i*17} 176h17v20q-8.5 6-17 0z" fill="${i%2?'#fff4e6':'#b8434f'}" opacity="${night?.75:1}"/>`).join('')}</g>`;
+  if(snow)s+=`<rect x="784" y="170" width="106" height="7" rx="3" fill="#fff"/>`;
+  // sidewalk
+  const walkC=snow?'#e9eef3':shade('#6e6476',f*(wet?.85:1));
+  s+=`<rect y="332" width="1000" height="68" fill="${walkC}"/><rect y="332" width="1000" height="5" fill="${shade(walkC,.8)}"/>`;
+  if(!snow)s+=Array.from({length:14},(_,i)=>`<path d="M${i*80+10} 337l-14 63" stroke="${shade(walkC,.85)}" stroke-width="2"/>`).join('')+`<path d="M0 368H1000" stroke="${shade(walkC,.85)}" stroke-width="2"/>`;
+  // reflections of the lit windows on wet pavement
+  if(wet&&open)s+=[[90,300],[460,300]].map(([x,w])=>`<rect class="shim" x="${x+20}" y="340" width="${w-40}" height="54" fill="#f2b44c" opacity=".35"/>`).join('');
+  if(wet)s+=Array.from({length:5},(_,i)=>`<ellipse class="shim" style="animation-delay:-${i*.5}s" cx="${i*210+90}" cy="${384-(i%2)*14}" rx="50" ry="5" fill="#cfe0f2" opacity=".35"/>`).join('');
+  if(snow)s+=Array.from({length:8},(_,i)=>`<ellipse cx="${i*130+40}" cy="${352+(i%3)*14}" rx="46" ry="5" fill="#fff"/>`).join('');
+  // street lamp
+  const lampOn=night||phase==='dusk'||grey;
+  s+=`<g>${lampOn?'<circle cx="955" cy="190" r="60" fill="url(#glow)"/>':''}<rect x="951" y="196" width="8" height="160" fill="${ink}"/><path d="M940 196h30l-6-24h-18z" fill="${lampOn?'#ffe3a3':'#5a4f5e'}" stroke="${ink}" stroke-width="3"/><path d="M936 172h38l-19-12z" fill="${ink}"/>${snow?'<path d="M938 168h34l-17-10z" fill="#fff"/>':''}${wet&&lampOn?'<rect class="shim" x="945" y="356" width="20" height="40" fill="#ffd36b" opacity=".3"/>':''}</g>`;
+  // passer-by
+  if(h>=6&&h<23){const umb=wet||snow;
+    s+=`<g class="walk"><g class="bob">${umb?`<path d="M28 300a34 22 0 0 1 68 0z" fill="#c84b4b" stroke="${ink}" stroke-opacity=".5"/><path d="M62 300v40" stroke="${ink}" stroke-width="2"/>`:''}${person(62,392,{coat:umb?'#d6a24a':'#4f7a6a',legs:'#2e2a3a',scarf:'#e6c79a',hat:umb?null:'#b04a3a',hair:'#3a2a24'},ink)}</g></g>`;}
+  // weather in front
+  if(kind==='fog')s+=[180,260,330].map((y,i)=>`<rect class="fog" style="animation-delay:-${i*5}s" x="-80" y="${y}" width="1160" height="36" rx="18" fill="#fff" filter="url(#soft)" opacity="${.35+i*.1}"/>`).join('');
+  s+=`<rect width="1000" height="150" fill="url(#scrim)" pointer-events="none"/>`;
+  s+=`<rect width="1000" height="400" filter="url(#grain)" opacity=".28" pointer-events="none"/>`;
+  if(wet){const n=kind==='drizzle'?50:kind==='rain'?100:130,len=kind==='drizzle'?10:20;
+    s+=Array.from({length:n},(_,i)=>`<line class="rd" style="animation-duration:${(kind==='drizzle'?1.6:.8)+(i%5)*.12}s;animation-delay:-${(i*.137)%2}s" x1="${(i*53)%1060}" y1="${(i*31)%140}" x2="${(i*53)%1060-4}" y2="${(i*31)%140+len}" stroke="#e6eefa" stroke-width="2" stroke-linecap="round" opacity=".65"/>`).join('')}
+  if(snow)s+=Array.from({length:80},(_,i)=>`<circle class="sn" style="animation-duration:${5+(i%6)}s;animation-delay:-${(i*.37)%8}s" cx="${(i*61)%1000}" cy="${(i*29)%100}" r="${2+(i%3)}" fill="#fff" opacity=".9"/>`).join('');
   $('sky').innerHTML=s;
-  $('sky').setAttribute('aria-label',NAMES[kind]+(night?' at night':''));
+  $('sky').setAttribute('aria-label',`Café window, ${NAMES[kind]||kind}, ${phase}${open?', open':', closed'}`);
   // text
-  if(st.mode==='weather'&&st.blocked){$('title').textContent=PK?NAMES[PK]:'Today\'s weather';$('sub').textContent=PK?(st.city?.name||'Picked by you'):'Live weather isn\'t available here. Pick what it\'s like outside.';}
-  else if(st.mode==='weather'&&st.wx){const w=st.wx;$('title').textContent=Math.round(w.t)+'°'+st.unit+' · '+NAMES[kind];
-    $('sub').textContent=w.place+' · updated '+new Date(w.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
-  else if(st.mode==='weather'){$('title').textContent='Live weather';$('sub').textContent='Type your city below';}
-  else{const m=st.mood[today()];$('title').textContent=m==null?'How do you feel?':MOODS[m][0];$('sub').textContent=m==null?'Pick a mood to set the sky':'Today\'s mood';}
-  $('tMood').setAttribute('aria-pressed',String(st.mode==='mood'));$('tWx').setAttribute('aria-pressed',String(st.mode==='weather'));
-  $('moods').hidden=st.mode!=='mood';$('wf').hidden=st.mode!=='weather'||st.blocked;$('pick').hidden=!(st.mode==='weather'&&st.blocked);
-  $('pick').innerHTML=PICKS.map(k=>`<button data-k="${k}" aria-pressed="${PK===k}">${PNAME[k]}</button>`).join('')+(st.blocked?'<button data-k="retry">Try live</button>':'');
-  $('moods').innerHTML=MOODS.map((m,i)=>`<button data-m="${i}" aria-pressed="${st.mood[today()]===i}">${m[0]}</button>`).join('');
+  $('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' · '+now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  if(live){$('title').textContent=Math.round(st.wx.t)+'°'+st.unit+' · '+NAMES[kind];$('sub').textContent=st.wx.place+' · updated '+new Date(st.wx.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
+  else if(st.blocked){$('title').textContent=st.pick[today()]?NAMES[kind]:'Today\'s weather';$('sub').textContent=st.pick[today()]?'Picked by you':'Live weather isn\'t available here. Pick what it\'s like outside.';}
+  else{$('title').textContent='Café weather';$('sub').textContent='Set your city for live weather';}
+  $('place').textContent=st.city?st.city.name+' · °'+st.unit:'Set your city';
+  $('pick').hidden=!st.blocked;
+  $('pick').innerHTML=PICKS.map(k=>`<button data-k="${k}" aria-pressed="${st.pick[today()]===k}">${PNAME[k]}</button>`).join('')+'<button data-k="retry">Try live</button>';
   $('unit').textContent='°'+(st.unit==='C'?'F':'C');$('unit').setAttribute('aria-label','Switch to °'+(st.unit==='C'?'F':'C'));
-  if(document.activeElement!==$('city'))$('city').value=st.city?.name||'';
 }
 const showErr=t=>{$('err').textContent=t;$('err').hidden=!t};
 async function fetchWx(){
@@ -181,22 +221,21 @@ async function fetchWx(){
     const c=st.city,r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,is_day&temperature_unit=${st.unit==='F'?'fahrenheit':'celsius'}`);
     if(!r.ok)throw 0;const j=await r.json(),cu=j.current;
     st.blocked=false;st.wx={t:cu.temperature_2m,kind:wmo(cu.weather_code),day:!!cu.is_day,place:c.name,at:Date.now()};save();showErr('');draw();
-  }catch(e){if(st.wx)showErr('Couldn’t refresh the weather. Showing the last reading.');else{st.blocked=true;save();showErr('');draw()}}
+  }catch(e){if(st.wx)showErr('Couldn’t refresh. Showing the last reading.');else{st.blocked=true;save();draw()}}
 }
+const toggleForm=open=>{$('wf').hidden=!open;$('place').setAttribute('aria-expanded',String(open));if(open){$('city').value=st.city?.name||'';$('city').focus()}};
+$('place').onclick=()=>toggleForm($('wf').hidden);
 $('wf').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('city').value.trim();if(!q)return;
   try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q));const j=await r.json();const g=j.results?.[0];
     if(!g){showErr('Couldn’t find “'+q+'”. Try another spelling.');return}
-    st.city={name:g.name+(g.country_code?', '+g.country_code:''),lat:g.latitude,lon:g.longitude};st.wx=null;save();draw();fetchWx();
-  }catch(err){st.blocked=true;save();draw()}
+    st.city={name:g.name+(g.country_code?', '+g.country_code:''),lat:g.latitude,lon:g.longitude};st.wx=null;save();toggleForm(false);showErr('');draw();fetchWx();
+  }catch(err){st.blocked=true;save();toggleForm(false);draw()}
 });
 $('unit').onclick=()=>{st.unit=st.unit==='C'?'F':'C';save();draw();fetchWx()};
-$('tMood').onclick=()=>{st.mode='mood';save();showErr('');draw()};
-$('tWx').onclick=()=>{st.mode='weather';save();draw();fetchWx()};
 $('pick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='retry'){st.blocked=false;save();draw();if(st.city)fetchWx();return}const k=today();if(st.pick[k]===b.dataset.k)delete st.pick[k];else st.pick[k]=b.dataset.k;save();draw()});
-$('moods').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=today(),m=+b.dataset.m;if(st.mood[k]===m)delete st.mood[k];else st.mood[k]=m;save();draw()});
-setInterval(()=>{if(st.mode==='weather')fetchWx();else draw()},30*60000);
-draw();if(st.mode==='weather')fetchWx();
+setInterval(()=>{fetchWx();draw()},15*60000);
+draw();fetchWx();
 }
 </script>
 </body>
