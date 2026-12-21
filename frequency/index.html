@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frequency studio</title>
+<style>
+:root{--bg:#eef1e8;--card:#f8faf4;--ink:#2f3a2f;--soft:#66745f;--acc:#5f7a55;--line:#d5dccb}
+@media(prefers-color-scheme:dark){:root{--bg:#1d231d;--card:#252c24;--ink:#e6eadf;--soft:#a3b09b;--acc:#9bb88d;--line:#3a4537}}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+.w{border-radius:20px;background:var(--bg);padding:18px;display:grid;gap:14px}
+h1{margin:0;font:500 22px "Iowan Old Style",Georgia,serif}
+h2{margin:0 0 6px;font:600 13px system-ui,sans-serif;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:4px 12px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+button small{display:block;font-weight:500;font-size:12px;color:var(--soft)}
+button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}button[aria-pressed=true] small{color:#eef3ea}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.play{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#go{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff;border:0;display:grid;place-items:center;padding:0;flex:none}
+#go svg{width:26px;height:26px;fill:#fff}
+.now{flex:1;min-width:160px}.now b{font:500 20px "Iowan Old Style",Georgia,serif;display:block}
+.vol{display:flex;align-items:center;gap:8px}.vol input{accent-color:var(--acc);width:130px}
+.ring{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.ring i{width:24px;height:24px;border-radius:50%;background:var(--acc);opacity:.5}
+@media(prefers-reduced-motion:no-preference){.on .ring i{animation:p 4s ease-in-out infinite}}
+@keyframes p{50%{transform:scale(2.2);opacity:.2}}
+.note{font-size:13px;color:var(--soft);margin:0}
+</style>
+</head>
+<body>
+<div class="w" id="w">
+  <h1>Frequency studio</h1>
+  <div class="play">
+    <button id="go" aria-label="Play"><svg viewBox="0 0 24 24" id="ic"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="ring" aria-hidden="true"><i></i></div>
+    <div class="now"><b id="nm">528 Hz</b><span id="tm">Ready</span></div>
+    <label class="vol">Volume <input type="range" id="vol" min="0" max="100" value="40"></label>
+  </div>
+  <div><h2 id="h1">Tones</h2><div class="row" id="tones" role="group" aria-labelledby="h1"></div></div>
+  <div><h2 id="h2">Binaural beats (use headphones)</h2><div class="row" id="beats" role="group" aria-labelledby="h2"></div></div>
+  <div><h2 id="h3">Background</h2><div class="row" id="bg" role="group" aria-labelledby="h3"></div></div>
+  <div><h2 id="h4">Timer</h2><div class="row" id="timer" role="group" aria-labelledby="h4"></div></div>
+  <p class="note">Sound is made on your device. Start low and keep the volume comfortable. For relaxation only, not medical treatment.</p>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const TONES=[[174,'Grounding'],[285,'Restore'],[396,'Release'],[432,'Calm'],[528,'Renewal'],[639,'Connection'],[741,'Clarity'],[852,'Intuition'],[963,'Stillness']];
+const BEATS=[[2,'Delta','Deep sleep'],[6,'Theta','Meditation'],[10,'Alpha','Relaxed focus'],[16,'Beta','Alert focus']];
+const BGS=[['none','None'],['rain','Soft rain'],['brown','Brown noise'],['ocean','Ocean']];
+const TIMES=[[0,'No timer'],[10,'10 min'],[20,'20 min'],[30,'30 min'],[60,'60 min']];
+let sel={kind:'tone',f:528,beat:null},bg='none',mins=0,ctx,nodes=[],master,playing=false,end=0,tick;
+const btn=(id,pressed,label,small,ex='')=>`<button data-v="${id}" aria-pressed="${pressed}" ${ex}>${label}${small?`<small>${small}</small>`:''}</button>`;
+function ui(){
+  $('tones').innerHTML=TONES.map(([f,n])=>btn('t'+f,sel.kind==='tone'&&sel.f===f,f+' Hz',n)).join('');
+  $('beats').innerHTML=BEATS.map(([b,n,d])=>btn('b'+b,sel.kind==='beat'&&sel.beat===b,n+' '+b+' Hz',d)).join('');
+  $('bg').innerHTML=BGS.map(([k,n])=>btn(k,bg===k,n)).join('');
+  $('timer').innerHTML=TIMES.map(([m,n])=>btn('m'+m,mins===m,n)).join('');
+  $('nm').textContent=sel.kind==='tone'?sel.f+' Hz · '+TONES.find(t=>t[0]===sel.f)[1]:BEATS.find(b=>b[0]===sel.beat)[1]+' '+sel.beat+' Hz beat';
+  $('go').setAttribute('aria-label',playing?'Pause':'Play');
+  $('ic').innerHTML=playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+  $('w').classList.toggle('on',playing);
+}
+function noise(type){
+  const len=ctx.sampleRate*4,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;if(type==='brown'||type==='ocean'){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w*.35}
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;
+  const f=ctx.createBiquadFilter();f.type=type==='rain'?'highpass':'lowpass';f.frequency.value=type==='rain'?900:type==='ocean'?500:1200;
+  const g=ctx.createGain();g.gain.value=type==='rain'?.5:.9;
+  if(type==='ocean'){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.09;lg.gain.value=.6;l.connect(lg).connect(g.gain);l.start();nodes.push(l)}
+  s.connect(f).connect(g).connect(master);s.start();nodes.push(s);
+}
+function start(){
+  ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+  stopNodes();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  const v=$('vol').value/100*.5;master.gain.linearRampToValueAtTime(v,ctx.currentTime+2);
+  const osc=(f,pan)=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;const g=ctx.createGain();g.gain.value=.35;
+    if(pan!=null&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;o.connect(g).connect(p).connect(master)}else o.connect(g).connect(master);o.start();nodes.push(o)};
+  if(sel.kind==='tone')osc(sel.f);else{osc(200,-1);osc(200+sel.beat,1)}
+  if(bg!=='none')noise(bg);
+  playing=true;end=mins?Date.now()+mins*60000:0;clearInterval(tick);tick=setInterval(timeLeft,1000);timeLeft();ui();
+}
+function stopNodes(){nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];if(master)try{master.disconnect()}catch(e){}}
+function stop(){if(master&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(master.gain.value,ctx.currentTime);master.gain.linearRampToValueAtTime(0,ctx.currentTime+1.5);setTimeout(stopNodes,1600)}playing=false;clearInterval(tick);$('tm').textContent='Paused';ui()}
+function timeLeft(){if(!end){$('tm').textContent='Playing';return}const s=Math.max(0,Math.round((end-Date.now())/1000));$('tm').textContent='Playing · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left';if(!s){stop();$('tm').textContent='Session complete'}}
+$('go').onclick=()=>playing?stop():start();
+$('vol').oninput=()=>{if(master&&playing)master.gain.setTargetAtTime($('vol').value/100*.5,ctx.currentTime,.1)};
+document.querySelector('.w').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
+  if(v[0]==='t'&&v!=='m')sel={kind:'tone',f:+v.slice(1),beat:null};
+  else if(v[0]==='b'&&v!=='brown')sel={kind:'beat',f:null,beat:+v.slice(1)};
+  else if(v[0]==='m')mins=+v.slice(1);
+  else bg=v;
+  ui();if(playing)start();
+  document.querySelector(`[data-v="${v}"]`)?.focus();
+});
+ui();
+}
+</script>
+</body>
+</html>

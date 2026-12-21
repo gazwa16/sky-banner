@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password creator</title>
+<style>
+:root{--bg:#eef1e8;--card:#f8faf4;--ink:#2f3a2f;--soft:#6f7d68;--acc:#5f7a55;--line:#d5dccb}
+@media(prefers-color-scheme:dark){:root{--bg:#1d231d;--card:#252c24;--ink:#e6eadf;--soft:#a3b09b;--acc:#9bb88d;--line:#3a4537}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:transparent;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+.w{border-radius:20px;background:var(--bg);padding:18px}
+h1{margin:0 0 10px;font:500 22px "Iowan Old Style",Georgia,serif}
+.out{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;font:600 18px ui-monospace,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:12px;padding:0 14px;min-height:44px;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.meter{height:8px;border-radius:9px;background:var(--line);margin:10px 0 4px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.st{font-size:13px;color:var(--soft)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+label{display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.len{display:flex;align-items:center;gap:10px;margin-top:10px;width:100%}.len input{flex:1;accent-color:var(--acc)}
+.mode{display:flex;gap:6px;margin-top:12px}.mode button{flex:1}.mode [aria-pressed=true]{background:var(--acc);color:#fff}.mode [aria-pressed=false]{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.note{margin-top:12px;font-size:13px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Password creator</h1>
+  <div class="out"><input type="text" id="pw" readonly aria-label="New password"><button id="copy">Copy</button><button class="ghost" id="again" aria-label="New password">↻</button></div>
+  <div class="meter"><i id="bar"></i></div><div class="st" id="st"></div>
+  <div class="mode" role="group" aria-label="Kind"><button data-m="chars" aria-pressed="true">Characters</button><button data-m="words" aria-pressed="false">Word phrase</button></div>
+  <div class="len"><span id="ll">Length</span><input type="range" id="len" min="8" max="40" value="18" aria-label="Length"><b id="lv">18</b></div>
+  <div class="opts" id="co">
+    <label><input type="checkbox" id="up" checked> A–Z</label>
+    <label><input type="checkbox" id="lo" checked> a–z</label>
+    <label><input type="checkbox" id="nu" checked> 0–9</label>
+    <label><input type="checkbox" id="sy" checked> Symbols</label>
+    <label><input type="checkbox" id="am"> Skip look-alikes (O 0 l 1)</label>
+  </div>
+  <div class="note">Made on this device and never saved or sent anywhere. Keep it in a password manager, not in Notion.</div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const W='acorn alder almond amber anchor apple apricot arbor aspen aster autumn avocado badger bamboo banjo barley basil bay beacon beech bell berry birch bison blossom bluebell bonsai boulder bramble breeze brook buckwheat butter cabin cactus calm camellia candle canoe canyon caramel cardamom cashew cedar celery chalk cherry chestnut chime cider cinnamon citrus clay clementine cliff clover cobble cocoa comet compass copper coral cotton cove cranberry crater creek crocus crystal cumin cypress daisy dawn delta dew dolphin dove dragonfly drift driftwood dune eagle echo elder elm ember falcon feather fennel fern ferry fiddle field fig finch fjord flame flax flint flora fog forest fossil fox frost garden garnet ginger glacier glade glow granite grape grove gull harbor harvest hazel heath heron hickory hill honey horizon hummingbird iris island ivory ivy jasmine juniper kale kayak kelp kettle kiwi lagoon lake lantern lark laurel lavender leaf lemon lilac lily lime linen lotus lumen lynx magnolia mango maple marble marigold marsh meadow melon mint mist moon moss moth nectar nest nutmeg oak oasis oat ocean olive onyx orbit orchard orchid otter owl paddle palm papaya parsley pastel peach pear pebble pecan pepper petal pine plum pollen pond poppy prairie quail quartz quill quince rain raven reed ridge ripple river robin rose rowan saffron sage sand sapling sequoia shell shore sky slate snow sorrel sparrow spice spring spruce star stone stream summit sun swan sycamore tangerine teal thistle thyme tide timber toffee topaz tulip tundra valley vanilla velvet violet walnut wave willow wind winter wren yarrow yew zinnia meteor canopy'.split(' ');
+let mode='chars';
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+function make(){
+  const L=+$('len').value;let p='',bits=0;
+  if(mode==='words'){const n=Math.max(5,Math.round(L/3)),w=[];for(let i=0;i<n;i++){let x=W[rnd(W.length)];if(i===0)x=x[0].toUpperCase()+x.slice(1);w.push(x)}p=w.join('-')+rnd(100);bits=n*Math.log2(W.length)+Math.log2(100);$('lv').textContent=n+' words'}
+  else{let s='';const am=$('am').checked,f=x=>am?x.replace(/[O0Il1|]/g,''):x;
+    const sets=[['up','ABCDEFGHIJKLMNOPQRSTUVWXYZ'],['lo','abcdefghijklmnopqrstuvwxyz'],['nu','0123456789'],['sy','!@#$%^&*()-_=+[]{};:,.?']].filter(([i])=>$(i).checked).map(([,c])=>f(c));
+    if(!sets.length){$('lo').checked=true;return make()}
+    s=sets.join('');const a=sets.map(c=>c[rnd(c.length)]);while(a.length<L)a.push(s[rnd(s.length)]);
+    for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}p=a.join('');bits=L*Math.log2(s.length);$('lv').textContent=L}
+  $('pw').value=p;$('copy').textContent='Copy';
+  $('bar').style.width=Math.min(100,bits/1.28)+'%';
+  $('st').textContent=(bits<50?'Weak':bits<70?'Okay':bits<100?'Strong':'Very strong')+' · about '+Math.round(bits)+' bits';
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pw').value);$('copy').textContent='Copied'}catch(e){$('pw').select();$('copy').textContent='Press Ctrl/Cmd+C'}};
+$('again').onclick=make;$('len').oninput=make;$('co').onchange=make;
+document.querySelector('.mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.mode button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('co').hidden=mode==='words';make()};
+$('pw').onfocus=()=>$('pw').select();
+make();
+}
+</script>
+</body>
+</html>

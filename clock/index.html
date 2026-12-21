@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zen clock</title>
+<style>
+:root{--bg:#eef1e8;--ink:#2f3a2f;--soft:#7b8a73;--ring:#a9b99a}
+@media(prefers-color-scheme:dark){:root{--bg:#1d231d;--ink:#e6eadf;--soft:#9aa892;--ring:#56664c}}
+html,body{margin:0;height:100%;background:transparent;font-family:"Iowan Old Style",Georgia,serif;color:var(--ink)}
+.w{box-sizing:border-box;height:100%;min-height:200px;border-radius:20px;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:clamp(16px,5vw,48px);padding:20px;flex-wrap:wrap}
+.t{font-size:clamp(44px,11vw,84px);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.t small{font-size:.35em;margin-left:6px;color:var(--soft)}
+.d{margin-top:8px;font:600 15px/1.4 system-ui,sans-serif;color:var(--soft)}
+.g{margin-top:4px;font-style:italic;font-size:17px}
+.b{position:relative;width:110px;height:110px;display:grid;place-items:center;flex:none}
+.b i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ring)}
+.b span{width:60%;height:60%;border-radius:50%;background:var(--ring);opacity:.55}
+.b em{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font:600 13px system-ui,sans-serif;color:var(--soft);font-style:normal}
+@media(prefers-reduced-motion:no-preference){.b span{animation:br 16s ease-in-out infinite}}
+@keyframes br{0%,100%{transform:scale(.55)}25%,50%{transform:scale(1.6)}75%{transform:scale(.55)}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div><div class="t" id="t">--:--</div><div class="d" id="d"></div><div class="g" id="g"></div></div>
+  <div class="b" aria-hidden="true"><i></i><span></span><em id="cue">breathe in</em></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const Q=['Slow is smooth.','Breathe. You are here.','One thing at a time.','Rest is productive too.','Be gentle with yourself.','Small steps still count.','Drink some water.'];
+const t0=Date.now();
+function tick(){
+  const n=new Date(),h=n.getHours();
+  const parts=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).formatToParts(n);
+  const main=parts.filter(p=>p.type!=='dayPeriod').map(p=>p.value).join('').trim(),dp=parts.find(p=>p.type==='dayPeriod');
+  $('t').innerHTML='';$('t').append(main);if(dp){const s=document.createElement('small');s.textContent=dp.value;$('t').append(s)}
+  $('d').textContent=n.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  $('g').textContent=(h<5?'Rest well.':h<12?'Good morning.':h<17?'Good afternoon.':h<21?'Good evening.':'Time to wind down.')+' '+Q[n.getDate()%Q.length];
+  const c=((Date.now()-t0)/1000)%16;$('cue').textContent=c<4?'breathe in':c<8?'hold':c<12?'breathe out':'rest';
+}
+tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>

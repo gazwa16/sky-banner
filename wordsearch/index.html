@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word search</title>
+<style>
+:root{--bg:#eef1e8;--card:#f8faf4;--ink:#2f3a2f;--soft:#6f7d68;--acc:#5f7a55;--hit:#c9dabd;--sel:#f1d7a8;--line:#d5dccb}
+@media(prefers-color-scheme:dark){:root{--bg:#1d231d;--card:#252c24;--ink:#e6eadf;--soft:#a3b09b;--acc:#9bb88d;--hit:#3f5538;--sel:#6b5630;--line:#3a4537}}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;font:16px/1.4 system-ui,sans-serif;color:var(--ink)}
+.w{border-radius:20px;background:var(--bg);padding:16px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.top{width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font:500 22px "Iowan Old Style",Georgia,serif;margin-right:auto}
+select,button{font:600 15px system-ui,sans-serif;border-radius:12px;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.solid{background:var(--acc);color:#fff;border:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.g{display:grid;gap:2px;touch-action:none;user-select:none;width:min(100%,440px)}
+.g span{aspect-ratio:1;display:grid;place-items:center;font:600 clamp(13px,3.4vw,18px) ui-monospace,Menlo,monospace;background:var(--card);border-radius:6px;cursor:pointer}
+.g span.h{background:var(--hit)}.g span.s,.g span.a{background:var(--sel)}.g span:focus-visible{outline:3px solid var(--acc);outline-offset:-1px}
+.help{width:100%;font-size:13px;color:var(--soft);text-align:center;margin:0}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-content:start;max-width:220px}
+li{font-weight:600;font-size:15px}li.f{text-decoration:line-through;color:var(--soft)}
+.msg{width:100%;text-align:center;font:italic 17px "Iowan Old Style",Georgia,serif;min-height:24px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><h1>Word search</h1>
+    <select id="th" aria-label="Theme"><option value="calm">Calm</option><option value="nature">Nature</option><option value="body">Wellbeing</option><option value="kitchen">Kitchen</option><option value="travel">Travel</option></select>
+    <button class="solid" id="new">New puzzle</button></div>
+  <div class="g" id="g" role="application" aria-label="Letter grid, 12 by 12" aria-describedby="help"></div>
+  <ul id="wl" aria-label="Words to find"></ul>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <p class="help" id="help">Drag across a word, or tap its first and last letter. Keyboard: arrow keys to move, Enter on the first and last letter.</p>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const TH={calm:'BREATHE STILL PEACE QUIET GENTLE SLOW REST BALANCE PRESENT SOFT EASE CALM',
+nature:'MOSS FERN RIVER CEDAR LOTUS MEADOW PEBBLE WILLOW BLOOM CLOUD OCEAN FOREST',
+body:'YOGA SLEEP WATER STRETCH WALK NOURISH HEART MINDFUL ROUTINE ENERGY HEAL SMILE',
+kitchen:'BASIL GINGER LEMON HONEY OATS MATCHA BERRY SOUP SALAD GARLIC MINT SPICE',
+travel:'PASSPORT BEACH TRAIN MAP JOURNEY ISLAND HOSTEL TICKET SUITCASE CAMERA ROAD HIKE'};
+const N=12,D=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+let grid,words,found,sel=null,placed,cur=0,anchor=null;
+const rnd=n=>Math.floor(Math.random()*n);
+function build(){
+  const pool=TH[$('th').value].split(' ').sort(()=>Math.random()-.5).slice(0,9);
+  grid=Array.from({length:N},()=>Array(N).fill(''));placed={};words=[];
+  for(const w of pool.sort((a,b)=>b.length-a.length)){
+    for(let t=0;t<200;t++){const [dr,dc]=D[rnd(D.length)],r=rnd(N),c=rnd(N),er=r+dr*(w.length-1),ec=c+dc*(w.length-1);
+      if(er<0||er>=N||ec<0||ec>=N)continue;
+      let ok=true;for(let i=0;i<w.length;i++){const x=grid[r+dr*i][c+dc*i];if(x&&x!==w[i]){ok=false;break}}
+      if(!ok)continue;for(let i=0;i<w.length;i++)grid[r+dr*i][c+dc*i]=w[i];placed[w]=[r,c,dr,dc];words.push(w);break}
+  }
+  const A='ABCDEFGHIJKLMNOPRSTUVWY';
+  for(const row of grid)for(let c=0;c<N;c++)if(!row[c])row[c]=A[rnd(A.length)];
+  found=new Set();anchor=null;cur=0;draw();$('msg').textContent='Drag across a word to find it.';
+}
+function draw(){
+  const g=$('g');g.style.gridTemplateColumns=`repeat(${N},1fr)`;
+  const hit=new Set();for(const w of found){const [r,c,dr,dc]=placed[w];for(let i=0;i<w.length;i++)hit.add((r+dr*i)*N+c+dc*i)}
+  g.innerHTML=grid.flat().map((ch,i)=>`<span data-i="${i}" tabindex="${i===cur?0:-1}" role="button" aria-label="${ch}, row ${Math.floor(i/N)+1}, column ${i%N+1}${hit.has(i)?', found':''}${i===anchor?', start':''}" class="${hit.has(i)?'h':''}${i===anchor?' a':''}">${ch}</span>`).join('');
+  $('wl').innerHTML=words.slice().sort().map(w=>`<li class="${found.has(w)?'f':''}">${w}${found.has(w)?'<span style="position:absolute;left:-9999px"> (found)</span>':''}</li>`).join('');
+}
+function line(a,b){const r0=Math.floor(a/N),c0=a%N,r1=Math.floor(b/N),c1=b%N,dr=Math.sign(r1-r0),dc=Math.sign(c1-c0),len=Math.max(Math.abs(r1-r0),Math.abs(c1-c0));
+  if(!(r0===r1||c0===c1||Math.abs(r1-r0)===Math.abs(c1-c0)))return [a];return Array.from({length:len+1},(_,i)=>(r0+dr*i)*N+c0+dc*i)}
+function mark(cells){document.querySelectorAll('.g span.s').forEach(e=>e.classList.remove('s'));cells.forEach(i=>$('g').children[i]?.classList.add('s'))}
+const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.dataset.i!=null?+el.dataset.i:null};
+function check(cells){
+  const s=cells.map(i=>grid[Math.floor(i/N)][i%N]).join('');
+  const w=words.find(w=>!found.has(w)&&(w===s||w===[...s].reverse().join('')));
+  if(w){found.add(w);$('msg').textContent=found.size===words.length?'All found. Lovely work.':'Found '+w.toLowerCase()+'. '+(words.length-found.size)+' to go.'}
+  else if(cells.length>1)$('msg').textContent='Not a word from the list. Try again.';
+  return !!w;
+}
+function pick(i){ /* tap or Enter: first letter, then last letter */
+  if(anchor===null){anchor=i;$('msg').textContent='Start set on '+grid[Math.floor(i/N)][i%N]+'. Now choose the last letter.'}
+  else if(anchor===i){anchor=null;$('msg').textContent='Start cleared.'}
+  else{check(line(anchor,i));anchor=null}
+  cur=i;draw();$('g').children[cur].focus();
+}
+$('g').addEventListener('pointerdown',e=>{const i=cellAt(e);if(i==null)return;sel={a:i,cells:[i],moved:false};mark(sel.cells)});
+addEventListener('pointermove',e=>{if(!sel)return;const i=cellAt(e);if(i==null||i===sel.cells.at(-1))return;sel.moved=true;sel.cells=line(sel.a,i);mark(sel.cells)});
+addEventListener('pointerup',()=>{if(!sel)return;const s=sel;sel=null;mark([]);
+  if(!s.moved||s.cells.length<2){pick(s.a);return}
+  anchor=null;check(s.cells);cur=s.cells.at(-1);draw()});
+$('g').addEventListener('keydown',e=>{
+  const mv={ArrowRight:1,ArrowLeft:-1,ArrowDown:N,ArrowUp:-N}[e.key];
+  if(mv!=null){e.preventDefault();const n=cur+mv;if(n<0||n>=N*N||(Math.abs(mv)===1&&Math.floor(n/N)!==Math.floor(cur/N)))return;
+    $('g').children[cur].tabIndex=-1;cur=n;const el=$('g').children[cur];el.tabIndex=0;el.focus();
+    if(anchor!==null)mark(line(anchor,cur));return}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(cur)}
+  if(e.key==='Escape'){anchor=null;mark([]);draw();$('g').children[cur].focus()}
+});
+$('new').onclick=build;$('th').onchange=build;
+build();
+}
+</script>
+</body>
+</html>
